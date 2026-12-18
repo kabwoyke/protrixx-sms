@@ -1,0 +1,28 @@
+{
+    "agents": [
+        "claude_code"
+    ],
+    "cloud": true,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "livewire-development",
+        "tailwindcss-development",
+        "cbc-assessment",
+        "data-protection-kenya",
+        "fees-and-ledger",
+        "grading-engine",
+        "kcse-8-4-4",
+        "mpesa-daraja",
+        "offline-islands",
+        "report-cards-pdf",
+        "sms-notifications",
+        "tenancy-testing"
+    ]
+}
