@@ -110,7 +110,7 @@ PHP and Laravel, MySQL, with a Livewire front end (Alpine.js for client-side beh
 | Offline | Alpine.js + Dexie (IndexedDB) offline islands, Workbox service worker (vite-plugin-pwa) | Mark entry and attendance without signal |
 | Mobile | Installable PWA from Phase 8 (default). A native app in Phase 10 only if push or offline needs justify it; options without React: Flutter or NativePHP (verify maturity). Decide in ADR-0008 | Avoids a second front-end stack unless needed |
 | Quality | Pest 4, Larastan (high level), Pint, Infection (mutation testing on grading and ledger), Livewire component tests (`Livewire::test`), Pest browser tests for end-to-end, Vitest for the small JS modules | Safety for rule-heavy code |
-| Observability | Sentry, Laravel Pulse, Telescope (local only), structured JSON logs with redaction | Debuggable production |
+| Observability | Laravel Pulse, Telescope (local only), structured JSON logs with redaction. No SaaS error tracker (no paid services rule, 2026-12-18; Sentry dropped) | Debuggable production |
 | Dev / CI | Local MySQL 8.4 (no Sail or Docker), `log` mailer and local disk in dev, GitHub Actions with a real MySQL service | Tests never run on SQLite |
 | AI tooling | Laravel Boost (`--dev` only): MCP server (app info, schema, docs search, logs, tinker, database query), generated guidelines and skills. Project rules in `.ai/guidelines/`, project skills in `.ai/skills/`, Claude Code permissions and hooks in `.claude/settings.json` | Claude Code writes version-correct Laravel and inspects the real app, schema and logs instead of guessing |
 | Deploy | Forge/Envoyer on a VPS or cloud (decide in ADR-0006) | Matches team ops skills |

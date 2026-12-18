@@ -1,0 +1,91 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:protrixx:grading-spec:scheme:1",
+    "title": "GradingScheme",
+    "description": "A versioned grading scheme. Data, never code: scales, bands, points and rounding are read from here. Published versions are immutable; change a rule by adding a new version.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "version", "name", "status", "scale", "rounding", "bands"],
+    "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "status": {
+            "description": "test: synthetic harness data only. stub: placeholder awaiting a supplied reference. draft: filled in, not yet verified. published: verified against its source and immutable.",
+            "enum": ["test", "stub", "draft", "published"]
+        },
+        "synthetic": { "description": "True when the values are invented for testing and must never reach a real report.", "type": "boolean" },
+        "source": { "description": "Where the values come from (circular, reference file).", "type": "string" },
+        "verify": { "description": "Values not yet confirmed against an official source.", "type": "array", "items": { "type": "string" } },
+        "scale": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "min", "max"],
+            "properties": {
+                "type": { "const": "marks" },
+                "min": { "$ref": "#/$defs/decimal" },
+                "max": { "$ref": "#/$defs/decimal" }
+            }
+        },
+        "rounding": {
+            "description": "How a score is rounded before banding. Defined by the scheme, never ambient.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "decimals"],
+            "properties": {
+                "mode": {
+                    "description": "half_up: halves round away from zero. half_even: halves round to the even neighbour. down: toward zero. up: away from zero.",
+                    "enum": ["half_up", "half_even", "down", "up"]
+                },
+                "decimals": { "type": "integer", "minimum": 0, "maximum": 3 }
+            }
+        },
+        "bands": {
+            "description": "Inclusive ranges on the rounded score. No gaps, no overlaps, covering the whole scale; points never decrease as marks rise.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "label", "min", "max", "points"],
+                "properties": {
+                    "code": { "type": "string", "minLength": 1 },
+                    "label": { "type": "string", "minLength": 1 },
+                    "min": { "$ref": "#/$defs/decimal" },
+                    "max": { "$ref": "#/$defs/decimal" },
+                    "points": { "$ref": "#/$defs/decimal" }
+                }
+            }
+        },
+        "aggregation": {
+            "description": "Defined in the format now; evaluated from Phase 4A onwards.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+                "type": { "enum": ["none", "mean", "best_n"] },
+                "n": { "type": "integer", "minimum": 1 }
+            }
+        },
+        "weighting": {
+            "description": "Defined in the format now; evaluated from Phase 4A onwards. Percentages sum to 100 where required.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["component", "percent"],
+                "properties": {
+                    "component": { "type": "string", "minLength": 1 },
+                    "percent": { "$ref": "#/$defs/decimal" }
+                }
+            }
+        }
+    },
+    "$defs": {
+        "decimal": {
+            "description": "A non-negative decimal as a string, up to 9 whole digits and 6 decimals. Never a JSON number: floats are not exact and the PHP and TypeScript evaluators must agree to the last digit.",
+            "type": "string",
+            "pattern": "^[0-9]{1,9}(\\.[0-9]{1,6})?$"
+        }
+    }
+}

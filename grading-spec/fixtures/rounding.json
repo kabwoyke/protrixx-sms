@@ -1,0 +1,76 @@
+{
+    "description": "Rounding modes and precision on a SYNTHETIC two-band scheme (test data only). Each case may replace top-level scheme keys with `overrides`.",
+    "kind": "evaluate",
+    "scheme": {
+        "id": "synthetic-rounding",
+        "version": 1,
+        "name": "Synthetic rounding scheme (test only)",
+        "status": "test",
+        "synthetic": true,
+        "scale": { "type": "marks", "min": "0", "max": "100" },
+        "rounding": { "mode": "half_up", "decimals": 0 },
+        "bands": [
+            { "code": "A", "label": "Lower", "min": "0", "max": "49", "points": "1" },
+            { "code": "B", "label": "Upper", "min": "50", "max": "100", "points": "2" }
+        ]
+    },
+    "cases": [
+        { "name": "half_up: 49.5 rounds up", "input": { "score": "49.5" }, "expected": { "status": "graded", "band": "B", "points": "2", "rounded": "50" } },
+        { "name": "half_up: 48.5 rounds up (not to even)", "input": { "score": "48.5" }, "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "49" } },
+        { "name": "half_up: just below the half rounds down", "input": { "score": "49.4999" }, "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "49" } },
+
+        { "name": "half_even: 49.5 goes to even 50", "overrides": { "rounding": { "mode": "half_even", "decimals": 0 } }, "input": { "score": "49.5" }, "expected": { "status": "graded", "band": "B", "points": "2", "rounded": "50" } },
+        { "name": "half_even: 48.5 goes to even 48", "overrides": { "rounding": { "mode": "half_even", "decimals": 0 } }, "input": { "score": "48.5" }, "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "48" } },
+        { "name": "half_even: above the half rounds up", "overrides": { "rounding": { "mode": "half_even", "decimals": 0 } }, "input": { "score": "48.5001" }, "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "49" } },
+
+        { "name": "down: 49.99 stays 49", "overrides": { "rounding": { "mode": "down", "decimals": 0 } }, "input": { "score": "49.99" }, "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "49" } },
+        { "name": "down: 100.9 stays inside the scale", "overrides": { "rounding": { "mode": "down", "decimals": 0 } }, "input": { "score": "100.9" }, "expected": { "status": "graded", "band": "B", "points": "2", "rounded": "100" } },
+
+        { "name": "up: 49.01 goes to 50", "overrides": { "rounding": { "mode": "up", "decimals": 0 } }, "input": { "score": "49.01" }, "expected": { "status": "graded", "band": "B", "points": "2", "rounded": "50" } },
+        { "name": "up: an exact value does not move", "overrides": { "rounding": { "mode": "up", "decimals": 0 } }, "input": { "score": "49" }, "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "49" } },
+        { "name": "up: 100.01 leaves the scale", "overrides": { "rounding": { "mode": "up", "decimals": 0 } }, "input": { "score": "100.01" }, "expected": { "status": "error", "code": "out_of_range" } },
+
+        {
+            "name": "one decimal: 49.95 half_up rounds to 50.0 and prints the decimals",
+            "overrides": {
+                "rounding": { "mode": "half_up", "decimals": 1 },
+                "bands": [
+                    { "code": "A", "label": "Lower", "min": "0", "max": "49.9", "points": "1" },
+                    { "code": "B", "label": "Upper", "min": "50", "max": "100", "points": "2" }
+                ]
+            },
+            "input": { "score": "49.95" },
+            "expected": { "status": "graded", "band": "B", "points": "2", "rounded": "50.0" }
+        },
+        {
+            "name": "one decimal: 49.94 stays in the lower band",
+            "overrides": {
+                "rounding": { "mode": "half_up", "decimals": 1 },
+                "bands": [
+                    { "code": "A", "label": "Lower", "min": "0", "max": "49.9", "points": "1" },
+                    { "code": "B", "label": "Upper", "min": "50", "max": "100", "points": "2" }
+                ]
+            },
+            "input": { "score": "49.94" },
+            "expected": { "status": "graded", "band": "A", "points": "1", "rounded": "49.9" }
+        },
+        {
+            "name": "binary-float trap: 0.1 + 0.2 style values are exact as decimal strings",
+            "overrides": {
+                "rounding": { "mode": "half_up", "decimals": 1 },
+                "bands": [
+                    { "code": "A", "label": "Lower", "min": "0", "max": "0.2", "points": "1" },
+                    { "code": "B", "label": "Upper", "min": "0.3", "max": "100", "points": "2" }
+                ]
+            },
+            "input": { "score": "0.25" },
+            "expected": { "status": "graded", "band": "B", "points": "2", "rounded": "0.3" }
+        },
+        {
+            "name": "an invalid override scheme refuses to grade anything",
+            "overrides": { "bands": [ { "code": "A", "label": "Only", "min": "0", "max": "10", "points": "1" } ] },
+            "input": { "score": "5" },
+            "expected": { "status": "error", "code": "invalid_scheme" }
+        }
+    ]
+}

@@ -1,0 +1,147 @@
+{
+    "description": "Scheme invariants on SYNTHETIC schemes (test data only). `base` is valid; each case replaces top-level keys with `overrides` and lists the exact error codes expected (sorted).",
+    "kind": "validate",
+    "base": {
+        "id": "synthetic-validation",
+        "version": 1,
+        "name": "Synthetic validation scheme (test only)",
+        "status": "test",
+        "synthetic": true,
+        "scale": { "type": "marks", "min": "0", "max": "100" },
+        "rounding": { "mode": "half_up", "decimals": 0 },
+        "bands": [
+            { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+            { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+            { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+        ]
+    },
+    "cases": [
+        { "name": "a correct scheme has no errors", "overrides": {}, "expectedErrors": [] },
+        {
+            "name": "bands may be listed in any order",
+            "overrides": { "bands": [
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" },
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" }
+            ] },
+            "expectedErrors": []
+        },
+        {
+            "name": "a gap between two bands",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "41", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+            ] },
+            "expectedErrors": ["bands_gap"]
+        },
+        {
+            "name": "two bands share a value",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "40", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+            ] },
+            "expectedErrors": ["bands_overlap"]
+        },
+        {
+            "name": "bands stop short of the top of the scale",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "99", "points": "3" }
+            ] },
+            "expectedErrors": ["scale_not_covered"]
+        },
+        {
+            "name": "bands start above the bottom of the scale",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "5", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+            ] },
+            "expectedErrors": ["scale_not_covered"]
+        },
+        {
+            "name": "a band reaches beyond the scale",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "120", "points": "3" }
+            ] },
+            "expectedErrors": ["bands_outside_scale"]
+        },
+        {
+            "name": "points fall as marks rise",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "3" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "1" }
+            ] },
+            "expectedErrors": ["points_not_monotonic"]
+        },
+        {
+            "name": "equal points in neighbouring bands are allowed",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "1" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "2" }
+            ] },
+            "expectedErrors": []
+        },
+        {
+            "name": "two bands with the same code",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "LOW", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+            ] },
+            "expectedErrors": ["duplicate_band_code"]
+        },
+        {
+            "name": "a band whose minimum is above its maximum",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "69", "max": "40", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+            ] },
+            "expectedErrors": ["invalid_band"]
+        },
+        {
+            "name": "a band bound with more decimals than the rounding allows",
+            "overrides": { "bands": [
+                { "code": "LOW", "label": "Low", "min": "0", "max": "39.5", "points": "1" },
+                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+            ] },
+            "expectedErrors": ["bound_precision"]
+        },
+        {
+            "name": "with one decimal, adjacent bands step by 0.1",
+            "overrides": {
+                "rounding": { "mode": "half_up", "decimals": 1 },
+                "bands": [
+                    { "code": "LOW", "label": "Low", "min": "0", "max": "49.9", "points": "1" },
+                    { "code": "HIGH", "label": "High", "min": "50", "max": "100", "points": "2" }
+                ]
+            },
+            "expectedErrors": []
+        },
+        {
+            "name": "with one decimal, a whole-number step leaves a gap",
+            "overrides": {
+                "rounding": { "mode": "half_up", "decimals": 1 },
+                "bands": [
+                    { "code": "LOW", "label": "Low", "min": "0", "max": "49", "points": "1" },
+                    { "code": "HIGH", "label": "High", "min": "50", "max": "100", "points": "2" }
+                ]
+            },
+            "expectedErrors": ["bands_gap"]
+        },
+        { "name": "no bands at all", "overrides": { "bands": [] }, "expectedErrors": ["invalid_structure"] },
+        { "name": "an unknown rounding mode", "overrides": { "rounding": { "mode": "banker", "decimals": 0 } }, "expectedErrors": ["invalid_structure"] },
+        { "name": "decimals outside the allowed range", "overrides": { "rounding": { "mode": "half_up", "decimals": 4 } }, "expectedErrors": ["invalid_structure"] },
+        { "name": "a scale whose minimum is above its maximum", "overrides": { "scale": { "type": "marks", "min": "100", "max": "0" } }, "expectedErrors": ["invalid_structure"] },
+        { "name": "a band bound that is a number, not a decimal string", "overrides": { "bands": [ { "code": "ALL", "label": "All", "min": 0, "max": "100", "points": "1" } ] }, "expectedErrors": ["invalid_structure"] }
+    ]
+}

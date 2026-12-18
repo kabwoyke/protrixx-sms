@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-d73812bca77d6db50b2988ec85e8586b8ce192ced89219aaf25274564e81af65-8.4.15";s:4:"data";a:3:{s:7:"classes";a:1:{s:51:"illuminate\database\eloquent\concerns\hastimestamps";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

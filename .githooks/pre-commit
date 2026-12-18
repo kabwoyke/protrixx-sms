@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fast checks on staged PHP files. Full gate is `composer verify`.
+files=$(git diff --cached --name-only --diff-filter=ACM | grep '\.php$')
+[ -z "$files" ] && exit 0
+# shellcheck disable=SC2086
+php vendor/bin/pint --test $files

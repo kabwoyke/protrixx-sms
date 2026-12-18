@@ -1,0 +1,41 @@
+{
+    "description": "Band lookup on a SYNTHETIC three-band scheme (test data only, not a Kenyan grading scale). Covers every band edge, absent and invalid input.",
+    "kind": "evaluate",
+    "scheme": {
+        "id": "synthetic-three-band",
+        "version": 1,
+        "name": "Synthetic three-band scheme (test only)",
+        "status": "test",
+        "synthetic": true,
+        "scale": { "type": "marks", "min": "0", "max": "100" },
+        "rounding": { "mode": "half_up", "decimals": 0 },
+        "bands": [
+            { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
+            { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
+            { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
+        ]
+    },
+    "cases": [
+        { "name": "bottom of the scale", "input": { "score": "0" }, "expected": { "status": "graded", "band": "LOW", "points": "1", "rounded": "0" } },
+        { "name": "top of the lowest band", "input": { "score": "39" }, "expected": { "status": "graded", "band": "LOW", "points": "1", "rounded": "39" } },
+        { "name": "bottom of the middle band", "input": { "score": "40" }, "expected": { "status": "graded", "band": "MID", "points": "2", "rounded": "40" } },
+        { "name": "top of the middle band", "input": { "score": "69" }, "expected": { "status": "graded", "band": "MID", "points": "2", "rounded": "69" } },
+        { "name": "bottom of the top band", "input": { "score": "70" }, "expected": { "status": "graded", "band": "HIGH", "points": "3", "rounded": "70" } },
+        { "name": "top of the scale", "input": { "score": "100" }, "expected": { "status": "graded", "band": "HIGH", "points": "3", "rounded": "100" } },
+        { "name": "a fraction just below a band edge rounds up into the band", "input": { "score": "39.5" }, "expected": { "status": "graded", "band": "MID", "points": "2", "rounded": "40" } },
+        { "name": "a fraction just under the rounding threshold stays in the lower band", "input": { "score": "39.499999" }, "expected": { "status": "graded", "band": "LOW", "points": "1", "rounded": "39" } },
+        { "name": "leading zeros are accepted", "input": { "score": "007" }, "expected": { "status": "graded", "band": "LOW", "points": "1", "rounded": "7" } },
+        { "name": "a missing score is absent, not zero", "input": { "score": null }, "expected": { "status": "absent" } },
+        { "name": "rounding past the top of the scale is out of range", "input": { "score": "100.5" }, "expected": { "status": "error", "code": "out_of_range" } },
+        { "name": "far above the scale", "input": { "score": "250" }, "expected": { "status": "error", "code": "out_of_range" } },
+        { "name": "a negative score is not a valid score", "input": { "score": "-1" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "an empty string is not a valid score", "input": { "score": "" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "text is not a valid score", "input": { "score": "abc" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "a comma decimal is not accepted", "input": { "score": "74,5" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "exponent notation is not accepted", "input": { "score": "1e2" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "surrounding whitespace is not accepted", "input": { "score": " 50" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "more than six decimals is not accepted", "input": { "score": "50.1234567" }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "a JSON number is rejected: scores are exact decimal strings", "input": { "score": 50 }, "expected": { "status": "error", "code": "invalid_score" } },
+        { "name": "a boolean is rejected", "input": { "score": true }, "expected": { "status": "error", "code": "invalid_score" } }
+    ]
+}

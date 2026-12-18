@@ -7,5 +7,5 @@
 - Tests are written with the code: unit tests for logic, feature and `Livewire::test()` tests on real MySQL, Pest browser tests for critical journeys, Vitest for the small JS modules.
 - Coverage floors: grading at least 95%, auth, permissions and ledger at least 90%, everything else at least 70%. Infection mutation testing guards the grading evaluator and the ledger.
 - No `dd`, `dump`, `ray` or `console.log` in committed code. TypeScript `any` needs a justification comment.
-- Logging: structured JSON with request id and tenant id, central redaction. Sentry runs with `send_default_pii=false`. Telescope is local only.
+- Logging: structured JSON with request id and tenant id, central redaction (`App\Support\Logging\PrivacyTap`, which every application log channel uses). No SaaS error tracker: errors go to the structured logs and Laravel Pulse. Telescope is local only.
 - Dev safety: dev and test never send real SMS or call live M-Pesa. Providers are bound by environment, and production drivers throw outside production. Use `Http::preventStrayRequests()`, `Mail::fake()` and `Queue::fake()` in tests. Secrets only via environment. Never commit `.env`.

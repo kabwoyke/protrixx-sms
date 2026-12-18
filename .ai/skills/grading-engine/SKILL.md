@@ -8,7 +8,8 @@ description: How the grading engine works and how to change it. Use when adding 
 ## Layout
 - `grading-spec/schema.json`: JSON schema for a GradingScheme (scale type, bands, points, rounding, aggregation, weighting).
 - `grading-spec/schemes/*.json`: template schemes (`cbc-4-level`, `cbc-8-level-kjsea`, `kcse-12-point`, `legacy-primary-kcpe-500`).
-- `grading-spec/fixtures/*.json`: golden cases, each `{ scheme, input, expected }`.
+- `grading-spec/fixtures/*.json`: golden files `{ kind, scheme|base, cases[] }`; each case has `input` and `expected` (evaluate) or `overrides` and `expectedErrors` (validate). Format and error codes: `grading-spec/README.md`.
+- Scores, bounds and points are exact decimal strings (`"74.5"`), never JSON numbers or floats. Both evaluators use integers scaled by 10^6 (`ScaledDecimal.php`, `lib/grading/decimal.ts`).
 - `app/Domain/Assessment/Grading/`: authoritative PHP evaluator. Pure: no Eloquent, no I/O, no framework facades.
 - `resources/js/lib/grading/`: framework-free TypeScript evaluator for offline previews. Advisory only.
 

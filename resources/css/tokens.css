@@ -1,0 +1,78 @@
+/*
+ * Protrixx SMS design tokens. The only place raw hex values may appear.
+ * Components use the semantic utilities (bg-surface, text-muted, bg-action ...).
+ *
+ * Brand primary is #149EE2 (primary-500). White on primary-500 is 2.99:1 and
+ * fails WCAG AA, so solid buttons use primary-700 with white text in light mode
+ * and primary-500 with ink text in dark mode. tests/js/contrast.test.ts checks
+ * every pair below and fails CI under AA.
+ */
+
+@theme {
+    --color-primary-50: #ecf8fd;
+    --color-primary-100: #d5effb;
+    --color-primary-200: #abdef8;
+    --color-primary-300: #72c8f3;
+    --color-primary-400: #3ab2ee;
+    --color-primary-500: #149ee2;
+    --color-primary-600: #1183bb;
+    --color-primary-700: #0d6996;
+    --color-primary-800: #0a4f70;
+    --color-primary-900: #073850;
+    --color-ink: #0b1b2b;
+    --color-dark-surface: #0c1322;
+}
+
+/* Semantic tokens: values swap with the theme, utilities stay the same. */
+:root {
+    color-scheme: light;
+    --surface: #ffffff;
+    --surface-muted: #ecf8fd;
+    --surface-raised: #ffffff;
+    --text: #0b1b2b;
+    --text-muted: #3d4d5e;
+    --border: #6a7b8c;
+    --border-subtle: #d3dce5;
+    --action: #0d6996;
+    --action-hover: #0a4f70;
+    --on-action: #ffffff;
+    --link: #0d6996;
+    --focus-ring: #0d6996;
+    --brand-soft: #d5effb;
+    --brand-soft-text: #073850;
+}
+
+.dark {
+    color-scheme: dark;
+    --surface: #0c1322;
+    --surface-muted: #131c30;
+    --surface-raised: #172238;
+    --text: #e6edf5;
+    --text-muted: #a8b5c5;
+    --border: #6f8197;
+    --border-subtle: #2a3750;
+    --action: #149ee2;
+    --action-hover: #3ab2ee;
+    --on-action: #0b1b2b;
+    --link: #3ab2ee;
+    --focus-ring: #3ab2ee;
+    --brand-soft: #0f2a3f;
+    --brand-soft-text: #abdef8;
+}
+
+@theme inline {
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-raised: var(--surface-raised);
+    --color-content: var(--text);
+    --color-muted: var(--text-muted);
+    --color-edge: var(--border);
+    --color-edge-subtle: var(--border-subtle);
+    --color-action: var(--action);
+    --color-action-hover: var(--action-hover);
+    --color-on-action: var(--on-action);
+    --color-link: var(--link);
+    --color-focus: var(--focus-ring);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-soft-text: var(--brand-soft-text);
+}

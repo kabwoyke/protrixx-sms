@@ -17,7 +17,7 @@ Strategy, architecture rationale, risks and open decisions: `PLAN.md`. This file
 | Strategy, architecture, risks | `PLAN.md` | Read at the start of each phase |
 | Laravel and package documentation | Boost `search-docs` tool | On demand |
 
-**Source-of-truth rule:** never edit inside the `<laravel-boost-guidelines>` block at the bottom of this file, and never edit generated skill copies. Edit `.ai/guidelines/*` or `.ai/skills/*`, then run `php artisan boost:update`. Boost preserves everything outside its block.
+**Source-of-truth rule:** never edit inside Boost's generated guidelines block at the bottom of this file, and never edit generated skill copies. Edit `.ai/guidelines/*` or `.ai/skills/*`, then run `php artisan boost:update`. Boost preserves everything outside its block. Do not write Boost's literal block tag name in prose anywhere in this file: the updater matches it and would overwrite everything after it (this happened once, on 2026-12-18).
 
 ---
 
@@ -57,7 +57,7 @@ Tools exposed in this setup (Boost 2.11, checked 2026-12-18): `browser-logs`, `d
 1. Read this file, then the sections of `PLAN.md` the current phase touches, then the current phase file (§4).
 2. Work **only on the current phase**. Never start the next phase until the human writes `Approve Phase N` in chat. Finishing a phase means stopping and reporting.
 3. At the start of a phase: enter plan mode, turn the phase checklist into an ordered task plan with risks, and wait for approval of the plan.
-4. Before each task, load the relevant skills named at the top of the phase file, and use Boost (`application-info`, `search-docs`, `database-schema`) as in §2.
+4. Before each task, load the relevant skills named at the top of the phase file, and use Boost (`search-docs`, `database-schema`, plus version checks per §2) as in §2.
 5. Work one task at a time: small commits (Conventional Commits, e.g. `feat(fees): ...`), tests written with the code, then `composer verify` must pass before you tick the checkbox in the phase file.
 6. At the gate: run the gate checklist, write `docs/phases/PHASE-N-REPORT.md` from `docs/phases/_REPORT-TEMPLATE.md`, set the tracker (§5) to `Awaiting approval`, then stop and summarise in chat.
 7. When the human approves: set the phase to `Approved`, set the next phase to `Current`, and update the import in §4.
@@ -78,7 +78,7 @@ Tools exposed in this setup (Boost 2.11, checked 2026-12-18): `browser-logs`, `d
 
 | Phase | Name | Status |
 |---|---|---|
-| 0 | Foundations and discovery | **Current** |
+| 0 | Foundations and discovery | **Awaiting approval** |
 | 1 | Platform core | Not started |
 | 2 | Student information system | Not started |
 | 3 | Academic structure | Not started |
@@ -160,8 +160,6 @@ Run PHP and Artisan commands directly (no Sail or Docker). If a command above do
 
 ---
 
-<!-- Boost appends its <laravel-boost-guidelines> block below on the first `php artisan boost:install`. Do not edit inside it. -->
-
 ===
 
 <laravel-boost-guidelines>
@@ -171,6 +169,7 @@ Run PHP and Artisan commands directly (no Sail or Docker). If a command above do
 
 - Multi-tenant SaaS school management system for Kenyan primary and secondary schools, built by Protrixx Tech Solutions. CBC/CBE is the primary curriculum. 8-4-4 is a lean legacy mode (the last KCSE is in 2027) plus historical archive import.
 - Stack: Laravel, Livewire with Alpine.js, Tailwind, MySQL 8.4, Redis with Horizon, Browsershot for PDFs, Africa's Talking for SMS, Safaricom Daraja for M-Pesa. Do not use React, Vue or Inertia.
+- No paid services or paid libraries. Every package must be free and open source and work without a paid plan or account (owner rule, 2026-12-18). Use built-in or self-hostable tools (Laravel logging, Pulse, Telescope locally) instead of SaaS such as Sentry. Metered providers the product needs (SMS, M-Pesa) are an open decision: raise them with the human before Phases 6 and 7 and never add one silently.
 - Modular monolith: `app/Domain/<Module>` (Actions, DTOs, Models, Policies, Events, Jobs), `app/Livewire/<Module>`, `app/Http/Controllers/Api/V1`. Modules call each other only through public Actions, DTOs and events; Pest architecture tests enforce this.
 - Work is organised in phases (see CLAUDE.md and `docs/phases/`). Never build ahead of the current phase. Out-of-phase ideas go in `docs/BACKLOG.md`.
 - Never invent curriculum, grading, legal or statutory data. Read it from `docs/reference/` or versioned configuration. If it is missing, create a stub marked `STUB`, log it in `docs/OPEN-QUESTIONS.md`, and continue.
@@ -224,7 +223,7 @@ Children's data (Kenya Data Protection Act 2019): schools are data controllers, 
 - Tests are written with the code: unit tests for logic, feature and `Livewire::test()` tests on real MySQL, Pest browser tests for critical journeys, Vitest for the small JS modules.
 - Coverage floors: grading at least 95%, auth, permissions and ledger at least 90%, everything else at least 70%. Infection mutation testing guards the grading evaluator and the ledger.
 - No `dd`, `dump`, `ray` or `console.log` in committed code. TypeScript `any` needs a justification comment.
-- Logging: structured JSON with request id and tenant id, central redaction. Sentry runs with `send_default_pii=false`. Telescope is local only.
+- Logging: structured JSON with request id and tenant id, central redaction (`App\Support\Logging\PrivacyTap`, which every application log channel uses). No SaaS error tracker: errors go to the structured logs and Laravel Pulse. Telescope is local only.
 - Dev safety: dev and test never send real SMS or call live M-Pesa. Providers are bound by environment, and production drivers throw outside production. Use `Http::preventStrayRequests()`, `Mail::fake()` and `Queue::fake()` in tests. Secrets only via environment. Never commit `.env`.
 
 === .ai/05-livewire-rules rules ===
@@ -379,6 +378,16 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
 - Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
 
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -420,18 +429,19 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
 - Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
 
-=== phpunit/core rules ===
+=== pest/core rules ===
 
-# PHPUnit
+# Pest
 
-- This project uses PHPUnit. Create tests with `php artisan make:test --phpunit {name}`.
+- This project uses Pest. Create tests with `php artisan make:test --pest {name}`.
 - Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
 - Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+- Do not delete tests or test files without approval. They are part of the application.
 
 ## Running Tests
 
 - Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
 - Rerun a test after each change to it.
-- Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+- Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>

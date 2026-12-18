@@ -1,0 +1,195 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Only free, open-source actions and tools. No paid services, no secrets needed.
+env:
+  PHP_VERSION: '8.4'
+  NODE_VERSION: '24'
+  # Real environment variables win over .env, so CI never depends on a committed .env.
+  DB_CONNECTION: mysql
+  DB_HOST: 127.0.0.1
+  DB_PORT: 3306
+  DB_DATABASE: protrixx-sms-test
+  DB_USERNAME: root
+  DB_PASSWORD: root
+
+jobs:
+  php:
+    name: PHP (Pint, Larastan, Pest on MySQL, migrations, audit)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: protrixx-sms-test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, intl, bcmath, pdo_mysql
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Pint
+        run: composer lint
+
+      - name: Larastan
+        run: composer analyse
+
+      - name: Pest (unit, feature, architecture, tenant isolation)
+        run: composer test
+
+      - name: Migrations apply, roll back and re-apply
+        run: |
+          php artisan migrate:fresh --force
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+
+      - name: OpenAPI document is up to date
+        run: |
+          composer openapi
+          git diff --exit-code -- docs/openapi.json || (echo "docs/openapi.json is stale: run 'composer openapi' and review the diff" && exit 1)
+
+      - name: Boost guidelines and skills are up to date
+        run: |
+          php artisan boost:update --no-discover --no-interaction
+          git diff --exit-code -- CLAUDE.md boost.json .claude || (echo "Run 'php artisan boost:update' and commit the result" && exit 1)
+
+      - name: composer audit
+        run: composer audit
+
+  production-install:
+    name: Production install excludes dev tooling (Boost)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, intl, bcmath, pdo_mysql
+          coverage: none
+
+      - run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Boost and other dev packages are absent
+        run: |
+          for package in laravel/boost dedoc/scramble pestphp/pest larastan/larastan infection/infection opis/json-schema; do
+            if composer show "$package" >/dev/null 2>&1; then
+              echo "::error::$package is installed in a --no-dev install"
+              exit 1
+            fi
+          done
+          test ! -d vendor/laravel/boost
+
+      - name: The application still boots without dev packages
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan route:list --no-interaction >/dev/null
+
+  js:
+    name: JavaScript (ESLint, tsc, Vitest, build, audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+  browser:
+    name: Browser smoke (Pest + Playwright)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: protrixx-sms-test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, intl, bcmath, pdo_mysql
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - run: composer test:browser
+
+  secrets:
+    name: Secret scan (gitleaks, free CLI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The CLI is MIT licensed and free. The gitleaks GitHub Action needs a licence key for
+      # organisations, so the pinned release binary is used directly.
+      - name: Scan history for secrets
+        run: |
+          version=8.24.2
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --exit-code 1

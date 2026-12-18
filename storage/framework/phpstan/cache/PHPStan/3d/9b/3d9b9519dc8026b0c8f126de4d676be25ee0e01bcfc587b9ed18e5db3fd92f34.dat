@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-2005c7f20dee14157016a40a0f2b35753eebe726cb840fa9ea8628dd1edaa372-8.4.15";s:4:"data";a:3:{s:7:"classes";a:1:{s:58:"illuminate\database\eloquent\concerns\transformstoresource";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}
