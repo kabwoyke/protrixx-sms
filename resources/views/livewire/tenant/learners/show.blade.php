@@ -36,6 +36,8 @@
         </dl>
     </x-ui.card>
 
+    <livewire:tenant.learners.lifecycle :learner-id="$learner->id" :key="'lifecycle-'.$learner->id" />
+
     <section class="space-y-3" aria-labelledby="guardians-h">
         <div class="flex items-center justify-between gap-3">
             <h2 id="guardians-h" class="text-lg font-semibold">{{ __('ui.learners.guardians') }}</h2>

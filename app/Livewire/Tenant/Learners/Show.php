@@ -14,6 +14,7 @@ use App\Domain\Learners\Actions\ViewMedicalNote;
 use App\Domain\Learners\Models\Learner;
 use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Learners\Models\LearnerGuardian;
+use App\Domain\Learners\VisibleLearners;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
@@ -63,6 +64,7 @@ class Show extends Component
     {
         abort_unless(Gate::allows(P::LEARNERS_VIEW), 403);
         $this->learnerId = $learner->id;
+        $this->learner();
     }
 
     public function newGuardian(): void
@@ -168,7 +170,7 @@ class Show extends Component
 
     private function learner(): Learner
     {
-        return Learner::query()->findOrFail($this->learnerId);
+        return app(VisibleLearners::class)->query()->findOrFail($this->learnerId);
     }
 
     private function ensure(string $ability): void

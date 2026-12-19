@@ -49,10 +49,10 @@ function menuKeys(User $user, Tenant $school): array
 
 describe('navigation follows the role', function (): void {
     it('gives the principal everything, including set-up until it is finished', function (): void {
-        expect(menuKeys($this->staff['Principal'], $this->school))->toBe(['home', 'onboarding', 'learners', 'classes', 'members', 'roles', 'settings', 'audit']);
+        expect(menuKeys($this->staff['Principal'], $this->school))->toBe(['home', 'onboarding', 'learners', 'admissions', 'classes', 'members', 'staff', 'roles', 'settings', 'audit']);
 
         $this->school->forceFill(['onboarding_completed_at' => now()])->save();
-        expect(menuKeys($this->staff['Principal'], $this->school->fresh()))->toBe(['home', 'learners', 'classes', 'members', 'roles', 'settings', 'audit']);
+        expect(menuKeys($this->staff['Principal'], $this->school->fresh()))->toBe(['home', 'learners', 'admissions', 'classes', 'members', 'staff', 'roles', 'settings', 'audit']);
     });
 
     it('shows each other role only what it may open', function (string $role, array $expected): void {
@@ -60,8 +60,8 @@ describe('navigation follows the role', function (): void {
     })->with([
         'class teacher' => ['Class Teacher', ['home', 'learners', 'classes']],
         'bursar' => ['Bursar', ['home']],
-        'registrar' => ['Registrar', ['home', 'learners', 'classes', 'members']],
-        'proprietor' => ['Proprietor', ['home', 'learners', 'classes', 'members', 'roles', 'audit']],
+        'registrar' => ['Registrar', ['home', 'learners', 'admissions', 'classes', 'members']],
+        'proprietor' => ['Proprietor', ['home', 'learners', 'classes', 'members', 'staff', 'roles', 'audit']],
         'parent' => ['Parent / Guardian', ['home']],
     ]);
 

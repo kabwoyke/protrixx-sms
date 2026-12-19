@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdmissionLetterController;
 use App\Http\Controllers\AuditExportController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LearnerDocumentController;
@@ -12,11 +13,15 @@ use App\Http\Middleware\EnsureSchoolMember;
 use App\Http\Middleware\RequireTwoFactorForAdmins;
 use App\Livewire\Tenant\Account\Devices;
 use App\Livewire\Tenant\Account\Security;
+use App\Livewire\Tenant\Admissions\Form as AdmissionsForm;
+use App\Livewire\Tenant\Admissions\Index as AdmissionsIndex;
+use App\Livewire\Tenant\Admissions\Show as AdmissionsShow;
 use App\Livewire\Tenant\Audit\Index as AuditIndex;
 use App\Livewire\Tenant\Auth\ForgotPassword;
 use App\Livewire\Tenant\Auth\Login;
 use App\Livewire\Tenant\Auth\ResetPassword;
 use App\Livewire\Tenant\Classes\Index as ClassesIndex;
+use App\Livewire\Tenant\Classes\Show as ClassesShow;
 use App\Livewire\Tenant\Dashboard;
 use App\Livewire\Tenant\Learners\Form as LearnersForm;
 use App\Livewire\Tenant\Learners\Index as LearnersIndex;
@@ -26,6 +31,9 @@ use App\Livewire\Tenant\Onboarding\Wizard as OnboardingWizard;
 use App\Livewire\Tenant\Roles\Edit as RolesEdit;
 use App\Livewire\Tenant\Roles\Index as RolesIndex;
 use App\Livewire\Tenant\Settings\Index as SettingsIndex;
+use App\Livewire\Tenant\Staff\Index as StaffIndex;
+use App\Livewire\Tenant\Staff\Invite as StaffInvite;
+use App\Livewire\Tenant\Staff\Show as StaffShow;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -59,7 +67,16 @@ Route::domain('{school}.'.config('protrixx.central_domain'))->group(function ():
         Route::livewire('/learners/{learner}/edit', LearnersForm::class)->middleware('permission:learners:manage')->name('learners.edit');
         Route::get('/learners/{learner}/documents/{document}', LearnerDocumentController::class)->middleware('permission:learners:view')->name('learners.documents.show');
         Route::get('/learners/{learner}/photo', LearnerPhotoController::class)->middleware('permission:learners:view')->name('learners.photo');
+        Route::livewire('/admissions', AdmissionsIndex::class)->middleware('permission:admissions:manage')->name('admissions.index');
+        Route::livewire('/admissions/create', AdmissionsForm::class)->middleware('permission:admissions:manage')->name('admissions.create');
+        Route::livewire('/admissions/{application}', AdmissionsShow::class)->middleware('permission:admissions:manage')->name('admissions.show');
+        Route::livewire('/admissions/{application}/edit', AdmissionsForm::class)->middleware('permission:admissions:manage')->name('admissions.edit');
+        Route::get('/admissions/{application}/letter', AdmissionLetterController::class)->middleware('permission:admissions:manage')->name('admissions.letter');
         Route::livewire('/classes', ClassesIndex::class)->middleware('permission:classes:view|classes:manage')->name('classes.index');
+        Route::livewire('/classes/{classGroup}', ClassesShow::class)->middleware('permission:learners:view')->name('classes.show');
+        Route::livewire('/staff', StaffIndex::class)->middleware('permission:staff:view|staff:manage')->name('staff.index');
+        Route::livewire('/staff/invite', StaffInvite::class)->middleware('permission:staff:manage')->name('staff.invite');
+        Route::livewire('/staff/{membership}', StaffShow::class)->middleware('permission:staff:view|staff:manage')->name('staff.show');
         Route::livewire('/members', MembersIndex::class)->middleware('permission:members:view|members:manage')->name('members.index');
         Route::livewire('/onboarding', OnboardingWizard::class)->middleware('permission:school:manage')->name('onboarding');
         Route::get('/school/logo', SchoolLogoController::class)->name('school.logo');

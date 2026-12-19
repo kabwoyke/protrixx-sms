@@ -13,6 +13,7 @@ use App\Domain\Learners\Actions\DeleteLearnerPhoto;
 use App\Domain\Learners\Actions\SaveLearnerPhoto;
 use App\Domain\Learners\LearnerPhoto;
 use App\Domain\Learners\Models\Learner;
+use App\Domain\Learners\VisibleLearners;
 use App\Support\Time\Clock;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +41,7 @@ class PhotoConsent extends Component
     public function mount(string $learnerId): void
     {
         abort_unless(Gate::allows(P::LEARNERS_VIEW), 403);
-        $this->learnerId = Learner::query()->findOrFail($learnerId)->id;
+        $this->learnerId = app(VisibleLearners::class)->query()->findOrFail($learnerId)->id;
         $this->givenOn = Clock::display(now())->toDateString();
     }
 
@@ -105,6 +106,6 @@ class PhotoConsent extends Component
 
     private function learner(): Learner
     {
-        return Learner::query()->findOrFail($this->learnerId);
+        return app(VisibleLearners::class)->query()->findOrFail($this->learnerId);
     }
 }

@@ -21,7 +21,13 @@
                 <li wire:key="class-{{ $class->id }}">
                     <x-ui.card class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <p class="font-semibold">{{ $class->displayName() }}</p>
+                            <p class="font-semibold">
+                                @if (in_array($class->id, $openable, true))
+                                    <a href="{{ route('classes.show', $class) }}" wire:navigate class="text-primary-700 underline">{{ $class->displayName() }}</a>
+                                @else
+                                    {{ $class->displayName() }}
+                                @endif
+                            </p>
                             <p class="text-sm text-muted">{{ $class->classTeacher?->user?->name ?? __('ui.classes.no_teacher') }}</p>
                         </div>
                         @if ($canManage)

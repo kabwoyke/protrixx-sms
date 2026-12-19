@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Domain\Access\Actions\ProvisionSchoolRoles;
 use App\Domain\Access\Models\Role;
+use App\Domain\Admissions\Models\AdmissionApplication;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Classes\Models\ClassGroup;
 use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Learners\Models\AdmissionCounter;
 use App\Domain\Learners\Models\Learner;
@@ -216,7 +218,7 @@ describe('every route', function (): void {
             $learner = Learner::factory()->create();
             $document = LearnerDocument::factory()->create(['learner_id' => $learner->id, 'path' => 'tenants/iso/isolation.pdf']);
             Storage::disk('local')->put($document->path, 'isolation');
-            $this->recordIds = ['learner' => $learner->id, 'document' => $document->id];
+            $this->recordIds = ['learner' => $learner->id, 'document' => $document->id, 'classGroup' => ClassGroup::factory()->create()->id, 'application' => AdmissionApplication::factory()->create()->id, 'membership' => SchoolMembership::query()->where('user_id', $this->parentA->id)->sole()->id];
         });
         Tenancy::run($this->b->id, function (): void {
             SchoolMembership::factory()->create(['user_id' => $this->principalB->id]);

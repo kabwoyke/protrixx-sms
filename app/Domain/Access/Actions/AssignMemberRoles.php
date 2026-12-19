@@ -24,7 +24,7 @@ final class AssignMemberRoles
         SupportSession::forbid();
 
         $user = User::query()->findOrFail($membership->user_id);
-        $roles = Role::query()->whereIn('id', $roleIds)->get();
+        $roles = Role::query()->with('permissions')->whereIn('id', $roleIds)->get();
         $held = $user->roles()->pluck('id')->all();
         $newAbilities = [];
         foreach ($roles as $role) {

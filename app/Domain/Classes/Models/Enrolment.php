@@ -25,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property Carbon $started_on
  * @property Carbon|null $ended_on
+ * @property-read ClassGroup $classGroup
+ * @property-read Learner $learner
  */
 #[UseFactory(EnrolmentFactory::class)]
 class Enrolment extends Model

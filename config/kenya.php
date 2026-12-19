@@ -21,6 +21,9 @@ return [
     | Which bands a school offers is its own choice; these are only the names and their order.
     | Std 1-8 and KCPE are archive-only and are not classes.
     */
+    /* Senior School pathways. Subject combinations are not listed here: none has been supplied. */
+    'pathways' => ['stem', 'social_sciences', 'arts_sports'],
+
     'levels' => [
         'pre_primary' => ['pp1' => 'PP1', 'pp2' => 'PP2'],
         'lower_primary' => ['grade_1' => 'Grade 1', 'grade_2' => 'Grade 2', 'grade_3' => 'Grade 3'],

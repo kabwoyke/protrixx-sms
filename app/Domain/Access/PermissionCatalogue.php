@@ -35,6 +35,9 @@ final class PermissionCatalogue
 
     public const LEARNERS_VIEW = 'learners:view';
 
+    /** Without this, learners:view reaches only the classes a person is class teacher of. */
+    public const LEARNERS_VIEW_ALL = 'learners:view-all';
+
     public const LEARNERS_MANAGE = 'learners:manage';
 
     public const LEARNERS_MEDICAL = 'learners:medical';
@@ -77,7 +80,7 @@ final class PermissionCatalogue
         return [
             'school' => [self::SCHOOL_MANAGE, self::SETTINGS_MANAGE, self::ACADEMIC_YEAR_MANAGE],
             'people' => [self::MEMBERS_VIEW, self::MEMBERS_MANAGE, self::ROLES_VIEW, self::ROLES_MANAGE],
-            'learners' => [self::LEARNERS_VIEW, self::LEARNERS_MANAGE, self::LEARNERS_MEDICAL, self::GUARDIANS_MANAGE, self::ADMISSIONS_MANAGE, self::LIFECYCLE_MANAGE],
+            'learners' => [self::LEARNERS_VIEW, self::LEARNERS_VIEW_ALL, self::LEARNERS_MANAGE, self::LEARNERS_MEDICAL, self::GUARDIANS_MANAGE, self::ADMISSIONS_MANAGE, self::LIFECYCLE_MANAGE],
             'classes' => [self::CLASSES_VIEW, self::CLASSES_MANAGE],
             'staff' => [self::STAFF_VIEW, self::STAFF_MANAGE],
             'data' => [self::IMPORTS_RUN, self::CONSENT_MANAGE, self::DSR_MANAGE],

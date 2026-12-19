@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Domain\Access\Actions\ProvisionSchoolRoles;
 use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Classes\Models\ClassGroup;
+use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Consent\Actions\GiveConsent;
 use App\Domain\Consent\Actions\HasConsent;
 use App\Domain\Consent\Actions\WithdrawConsent;
@@ -194,7 +196,10 @@ describe('the screen', function (): void {
             ->and($this->learner->fresh()->photo_path)->toBeNull();
     });
 
-    it('lets a class teacher look but not change anything', function (): void {
+    it('lets a class teacher look at their own learner but not change anything', function (): void {
+        $membership = SchoolMembership::query()->where('user_id', $this->users['Class Teacher']->id)->sole();
+        $class = ClassGroup::factory()->create(['class_teacher_membership_id' => $membership->id]);
+        Enrolment::factory()->create(['learner_id' => $this->learner->id, 'class_group_id' => $class->id, 'academic_year_id' => $class->academic_year_id]);
         $this->actingAs($this->users['Class Teacher']);
 
         Livewire::test(PhotoConsent::class, ['learnerId' => $this->learner->id])

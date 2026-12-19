@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Tenant\Learners;
 
 use App\Domain\Access\PermissionCatalogue as P;
-use App\Domain\Learners\Models\Learner;
+use App\Domain\Learners\VisibleLearners;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
@@ -36,7 +36,7 @@ class Index extends Component
         $term = trim($this->search);
 
         return view('livewire.tenant.learners.index', [
-            'learners' => Learner::query()
+            'learners' => app(VisibleLearners::class)->query()
                 ->when($term !== '', function ($query) use ($term): void {
                     $like = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
                     $query->where(fn ($q) => $q->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('admission_no', 'like', $like));

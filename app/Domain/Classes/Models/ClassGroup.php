@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $level_id
  * @property string|null $stream_id
  * @property string|null $class_teacher_membership_id
+ * @property-read AcademicYear $academicYear
  * @property-read Level $level
  * @property-read Stream|null $stream
  */

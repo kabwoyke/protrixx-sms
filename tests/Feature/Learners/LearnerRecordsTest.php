@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Domain\Access\Actions\ProvisionSchoolRoles;
 use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Classes\Models\ClassGroup;
+use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Learners\Actions\GenerateAdmissionNumber;
 use App\Domain\Learners\Actions\SaveGuardian;
 use App\Domain\Learners\Actions\SaveLearner;
@@ -36,6 +38,15 @@ use Livewire\Livewire;
 function learnerInput(array $overrides = []): array
 {
     return array_merge(['first_name' => 'Amani', 'last_name' => 'Kamau', 'gender' => 'male', 'date_of_birth' => '2016-03-04'], $overrides);
+}
+
+/** Puts the learner in a class whose class teacher is this user, which is what lets them see the learner. */
+function placeInClassOf(User $teacher, Learner $learner): void
+{
+    $membership = SchoolMembership::query()->where('user_id', $teacher->id)->sole();
+    $class = ClassGroup::query()->where('class_teacher_membership_id', $membership->id)->first()
+        ?? ClassGroup::factory()->create(['class_teacher_membership_id' => $membership->id]);
+    Enrolment::factory()->create(['learner_id' => $learner->id, 'class_group_id' => $class->id, 'academic_year_id' => $class->academic_year_id]);
 }
 
 beforeEach(function (): void {
@@ -190,6 +201,8 @@ describe('documents', function (): void {
         $foreign = Tenancy::run($this->b->id, fn () => LearnerDocument::factory()->create());
         $url = fn (Learner $l, LearnerDocument $d): string => "http://learners-a.localhost/learners/{$l->id}/documents/{$d->id}";
 
+        $this->actingAs($this->users['Class Teacher'])->get($url($learner, $document))->assertNotFound();
+        placeInClassOf($this->users['Class Teacher'], $learner);
         $this->actingAs($this->users['Class Teacher'])->get($url($learner, $document))->assertOk();
         $this->actingAs($this->users['Librarian'])->get($url($learner, $document))->assertForbidden();
         $this->actingAs($this->users['Registrar'])->get($url($other, $document))->assertNotFound();
@@ -238,6 +251,7 @@ describe('the screens', function (): void {
         expect(Learner::query()->value('admission_no'))->toBe('0001');
 
         Livewire::actingAs($this->users['Class Teacher'])->test(LearnerForm::class)->assertForbidden();
+        placeInClassOf($this->users['Class Teacher'], Learner::query()->sole());
         $this->actingAs($this->users['Class Teacher'])->get('http://learners-a.localhost/learners')->assertOk()->assertSee('Kamau');
         $this->actingAs($this->users['Librarian'])->get('http://learners-a.localhost/learners')->assertForbidden();
     });
@@ -299,6 +313,7 @@ describe('the screens', function (): void {
 
     it('uploads a document from the profile page', function (): void {
         $learner = Learner::factory()->create();
+        placeInClassOf($this->users['Class Teacher'], $learner);
 
         Livewire::actingAs($this->users['Registrar'])->test(LearnerShow::class, ['learner' => $learner])
             ->set('upload', UploadedFile::fake()->create('transfer.pdf', 20, 'application/pdf'))->set('docType', 'transfer_letter')->call('uploadDocument')->assertHasNoErrors();

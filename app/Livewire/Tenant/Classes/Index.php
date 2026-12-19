@@ -11,6 +11,7 @@ use App\Domain\Classes\Actions\SyncLevels;
 use App\Domain\Classes\Models\ClassGroup;
 use App\Domain\Classes\Models\Level;
 use App\Domain\Classes\Models\Stream;
+use App\Domain\Learners\VisibleLearners;
 use App\Domain\Platform\Models\SchoolMembership;
 use App\Domain\School\Models\AcademicYear;
 use Illuminate\Contracts\View\View;
@@ -73,6 +74,7 @@ class Index extends Component
             'teachers' => SchoolMembership::query()->with('user')->where('status', 'active')->get()->sortBy(fn (SchoolMembership $m): string => mb_strtolower($m->user->name ?? ''))->values(),
             'classes' => ClassGroup::query()->with(['level', 'stream', 'classTeacher.user'])->where('academic_year_id', $this->academicYearId)->get()->sortBy(fn (ClassGroup $c): string => sprintf('%05d%s', $c->level->position, $c->stream->name ?? ''))->values(),
             'canManage' => Gate::allows(P::CLASSES_MANAGE),
+            'openable' => Gate::allows(P::LEARNERS_VIEW) ? app(VisibleLearners::class)->classes()->pluck('id')->all() : [],
         ])->title(__('ui.classes.title'));
     }
 

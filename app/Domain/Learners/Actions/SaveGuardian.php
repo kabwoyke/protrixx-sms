@@ -47,7 +47,9 @@ final class SaveGuardian
             $guardian = ($link === null ? null : $link->guardian)
                 ?? ($phone === null ? null : Guardian::query()->where('phone', $phone)->first())
                 ?? new Guardian;
-            $guardian->fill(['name' => trim($data['name']), 'phone' => $phone, 'email' => $email, 'preferred_language' => $data['preferred_language']])->save();
+            // A guardian found by phone keeps their email when this form leaves it blank.
+            $keptEmail = $link === null && $email === null ? $guardian->email : $email;
+            $guardian->fill(['name' => trim($data['name']), 'phone' => $phone, 'email' => $keptEmail, 'preferred_language' => $data['preferred_language']])->save();
 
             if ($data['is_primary_payer'] ?? false) {
                 LearnerGuardian::query()->where('learner_id', $learner->id)->when($link !== null, fn ($q) => $q->whereKeyNot($link?->id))->update(['is_primary_payer' => false]);
