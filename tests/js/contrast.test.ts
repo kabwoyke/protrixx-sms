@@ -49,6 +49,11 @@ const semanticPairs: Pair[] = [
     ['action', 'surface', AA_UI],
     ['brand-soft-text', 'brand-soft', AA_TEXT],
     ['text', 'brand-soft', AA_TEXT],
+    ['danger', 'surface', AA_TEXT],
+    ['danger', 'surface-muted', AA_TEXT],
+    ['danger', 'surface-raised', AA_TEXT],
+    ['danger-soft-text', 'danger-soft', AA_TEXT],
+    ['success-soft-text', 'success-soft', AA_TEXT],
 ];
 
 describe.each([

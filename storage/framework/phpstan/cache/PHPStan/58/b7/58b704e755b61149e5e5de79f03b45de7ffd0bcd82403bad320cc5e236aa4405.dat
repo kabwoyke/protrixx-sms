@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-df8c9769a5fbcdd1dd5ff4eb131de05a5d688de82c7c7901a7b05783b790f37e-8.4.15";s:4:"data";a:3:{s:7:"classes";a:1:{s:63:"illuminate\database\eloquent\concerns\preventscircularrecursion";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

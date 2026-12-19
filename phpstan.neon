@@ -8,4 +8,5 @@ parameters:
         - bootstrap/app.php
         - database
         - routes
+        - tests/Fixtures
     tmpDir: storage/framework/phpstan

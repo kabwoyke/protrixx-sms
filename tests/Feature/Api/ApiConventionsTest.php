@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Platform\Models\Tenant;
 use App\Models\User;
+use App\Support\Tenancy\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,40 +53,51 @@ it('returns unauthenticated for a protected endpoint without a token', function 
         ->assertJsonPath('error.code', 'unauthenticated');
 });
 
-it('accepts a real Sanctum token and rejects a wrong one', function (): void {
-    $user = User::factory()->create();
-    $token = $user->createToken('test')->plainTextToken;
+describe('API tokens belong to one school', function (): void {
+    beforeEach(function (): void {
+        $this->schoolA = Tenant::factory()->create(['slug' => 'api-school-a']);
+        $this->schoolB = Tenant::factory()->create(['slug' => 'api-school-b']);
+        $this->user = User::factory()->create();
+        $this->token = Tenancy::run($this->schoolA->id, fn () => $this->user->createToken('test')->plainTextToken);
+    });
 
-    expect($token)->toStartWith('1|ptx_');
+    it('accepts a real token on its own school host and rejects a wrong one', function (): void {
+        expect($this->token)->toMatch('/^\d+\|ptx_/');
 
-    $this->withToken($token)->getJson('/api/v1/_test/protected')->assertOk()->assertJson(['ok' => true]);
+        $this->withToken($this->token)->getJson('http://api-school-a.localhost/api/v1/_test/protected')->assertOk()->assertJson(['ok' => true]);
 
-    // The guard caches the user within one test process; reset it so the next call authenticates afresh.
-    $this->app['auth']->forgetGuards();
-    $this->withToken('1|ptx_not-a-real-token')->getJson('/api/v1/_test/protected')->assertUnauthorized();
-});
+        // The guard caches the user within one test process; reset it so the next call authenticates afresh.
+        $this->app['auth']->forgetGuards();
+        $this->withToken('1|ptx_not-a-real-token')->getJson('http://api-school-a.localhost/api/v1/_test/protected')->assertUnauthorized();
+    });
 
-it('rejects an expired token', function (): void {
-    $user = User::factory()->create();
-    $token = $user->createToken('test')->plainTextToken;
+    it('does not accept a token issued for another school', function (): void {
+        $this->withToken($this->token)->getJson('http://api-school-b.localhost/api/v1/_test/protected')
+            ->assertUnauthorized()
+            ->assertJsonPath('error.code', 'unauthenticated');
+    });
 
-    $this->travel(31)->days();
+    it('does not accept a school token on the central domain, where no school is set', function (): void {
+        $this->withToken($this->token)->getJson('http://localhost/api/v1/_test/protected')->assertUnauthorized();
+    });
 
-    $this->withToken($token)->getJson('/api/v1/_test/protected')->assertUnauthorized();
+    it('stores the token against the school and the user as ULIDs', function (): void {
+        $row = Tenancy::run($this->schoolA->id, fn () => $this->user->tokens()->first());
+
+        expect($row->tenant_id)->toBe($this->schoolA->id)
+            ->and($this->user->getKey())->toMatch('/^[0-9a-z]{26}$/');
+    });
+
+    it('rejects an expired token', function (): void {
+        $this->travel(31)->days();
+
+        $this->withToken($this->token)->getJson('http://api-school-a.localhost/api/v1/_test/protected')->assertUnauthorized();
+    });
 });
 
 it('gives tokens a finite default lifetime', function (): void {
     expect(config('sanctum.expiration'))->toBeInt()->toBeGreaterThan(0);
 });
-
-it('issues tokens to ULID users and stores the owner as a ULID', function (): void {
-    $user = User::factory()->create();
-    $user->createToken('test');
-
-    expect($user->getKey())->toMatch('/^[0-9a-z]{26}$/')
-        ->and($user->tokens()->count())->toBe(1);
-});
-
 it('returns validation_failed with per-field errors', function (): void {
     $this->postJson('/api/v1/_test/validated', [])
         ->assertUnprocessable()

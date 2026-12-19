@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'errors' => [
+        'invalid_credentials' => 'Those details do not match an account at this school. Check them and try again.',
+        'two_factor_required' => 'Enter the 6-digit code from your authenticator app, or a recovery code.',
         'validation_failed' => 'Some of the information sent is not valid. Check the listed fields and try again.',
         'unauthenticated' => 'You are not signed in. Sign in and try again.',
         'forbidden' => 'You do not have permission to do this.',

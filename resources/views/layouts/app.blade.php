@@ -24,6 +24,7 @@
             {{ __('ui.skip_to_content') }}
         </a>
 
+        <x-impersonation-banner />
         <x-offline-banner />
 
         <header x-data="{ open: false }" x-on:livewire:navigated.window="open = false"
@@ -34,10 +35,32 @@
                 </a>
 
                 <nav aria-label="{{ __('ui.nav.label') }}" class="ml-4 hidden items-center gap-1 md:flex">
-                    <x-nav-link :href="url('/')" icon="home">{{ __('ui.nav.home') }}</x-nav-link>
+                    @if (\App\Support\Tenancy\Tenancy::check() && auth()->check())
+                        <x-staff-nav />
+                    @else
+                        <x-nav-link :href="url('/')" icon="home">{{ __('ui.nav.home') }}</x-nav-link>
+                    @endif
                 </nav>
 
                 <div class="ml-auto flex items-center gap-2">
+                    @auth
+                        <div x-data="{ account: false }" x-on:keydown.escape.window="account = false" x-on:click.outside="account = false" class="relative">
+                            <button type="button" x-on:click="account = !account" x-bind:aria-expanded="account.toString()" aria-haspopup="true"
+                                    class="inline-flex h-9 items-center gap-2 rounded-lg border border-edge-subtle px-3 text-sm font-medium text-content hover:bg-surface-muted">
+                                <x-icon name="users" class="size-4" />
+                                <span class="max-w-32 truncate">{{ auth()->user()->name }}</span>
+                            </button>
+                            <div x-show="account" x-cloak x-transition.opacity.duration.100ms
+                                 class="absolute right-0 mt-2 w-60 rounded-xl border border-edge-subtle bg-surface-raised p-2 shadow-lg">
+                                <a href="{{ route('account.security') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">{{ __('ui.account.security.title') }}</a>
+                                <a href="{{ route('account.devices') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">{{ __('ui.account.devices.title') }}</a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-surface-muted">{{ __('ui.auth.logout') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                    @endauth
                     <x-locale-switcher />
                     <x-theme-toggle />
                     <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open.toString()" aria-controls="mobile-menu"
@@ -50,7 +73,11 @@
 
             <nav id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms aria-label="{{ __('ui.nav.label') }}"
                  class="border-t border-edge-subtle bg-surface px-4 py-3 md:hidden">
-                <x-nav-link :href="url('/')" icon="home" class="w-full">{{ __('ui.nav.home') }}</x-nav-link>
+                @if (\App\Support\Tenancy\Tenancy::check() && auth()->check())
+                    <x-staff-nav :mobile="true" />
+                @else
+                    <x-nav-link :href="url('/')" icon="home" class="w-full">{{ __('ui.nav.home') }}</x-nav-link>
+                @endif
             </nav>
         </header>
 
@@ -62,6 +89,7 @@
             <p>{{ __('ui.footer', ['year' => now()->year, 'company' => 'Protrixx Tech Solutions']) }}</p>
         </footer>
 
+        <x-permissions-data />
         <x-i18n-data />
 
         @livewireScripts

@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-e460b0f3c955669d735e3425333cd0530c938f247a20f6e01b9906823d7c98fb-8.4.15";s:4:"data";a:3:{s:7:"classes";a:1:{s:69:"illuminate\foundation\testing\concerns\interactswithtestcaselifecycle";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

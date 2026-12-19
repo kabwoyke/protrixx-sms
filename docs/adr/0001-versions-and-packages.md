@@ -38,7 +38,11 @@ Every package and tool must be free and open source and work without a paid plan
 
 `resources/views/components/ui/*` (button, card, badge) plus layout components. Reasons: full control of the contrast rules in the brand tokens (white on `#149EE2` fails WCAG AA), no licence question, no extra dependency tied to Livewire's release cycle. Revisit if the component count makes the in-house library a maintenance burden.
 
-### Filament admin console: deferred
+### Filament admin console: not adopted (decided in Phase 1)
+
+Phase 1 built the Protrixx console in-house with Livewire and the brand tokens, on its own `platform` guard. Reason: Filament's support for Laravel 13 and Livewire 4 could not be confirmed, and the console is small (schools, flags, impersonation, audit). Revisit if the console grows into many CRUD screens.
+
+Original note, kept for history:
 
 Not installed. The super-admin console is needed once tenant and plan management exist (Phase 1). Decide then, and record the result as a new ADR.
 

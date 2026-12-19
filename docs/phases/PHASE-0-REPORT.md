@@ -1,6 +1,6 @@
 # Phase 0 report: Foundations and discovery
 
-**Status: Awaiting approval.** Nothing is committed; the owner commits (see Open questions Q20).
+**Status: Approved.** Nothing is committed; the owner commits (see Open questions Q20).
 
 ## Summary
 

@@ -1,6 +1,6 @@
 # ADR-0007: PDF generation
 
-- **Status:** Proposed (Phase 0). Verified and built in Phase 5.
+- **Status:** Partly adopted in Phase 2 (see ADR-0011). Remaining checks (batch memory and time, print CSS) are done in Phase 5.
 - **Date:** 2026-12-18
 
 ## Context

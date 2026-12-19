@@ -30,9 +30,29 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'phone' => null,
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * A user who signs in with a phone number only. Fake numbers: +2547000000xx.
+     */
+    public function withPhone(?string $phone = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'phone' => $phone ?? '+2547000000'.fake()->unique()->numerify('##'),
+            'phone_verified_at' => now(),
+        ]);
+    }
+
+    /**
+     * A phone-only user, with no email address.
+     */
+    public function phoneOnly(?string $phone = null): static
+    {
+        return $this->withPhone($phone)->state(fn (array $attributes) => ['email' => null, 'email_verified_at' => null]);
     }
 
     /**

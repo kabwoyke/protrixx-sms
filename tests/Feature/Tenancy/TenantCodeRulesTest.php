@@ -2,45 +2,37 @@
 
 declare(strict_types=1);
 
-use App\Domain\Platform\Models\TenancyProbe;
+use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Platform\Models\SchoolMembership;
 use App\Domain\Platform\Models\Tenant;
 use App\Support\Tenancy\BelongsToTenant;
-use Illuminate\Database\Eloquent\Model;
+use App\Support\Tenancy\TenantScope;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * @return list<class-string<Model>>
- */
-function appModels(): array
-{
-    $models = [];
-    $root = app_path();
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
-
-    foreach ($files as $file) {
-        if ($file->getExtension() !== 'php') {
-            continue;
-        }
-
-        $relative = str_replace(['/', '\\'], '\\', substr($file->getPathname(), strlen($root) + 1, -4));
-        $class = 'App\\'.$relative;
-
-        if (class_exists($class) && is_subclass_of($class, Model::class) && ! (new ReflectionClass($class))->isAbstract()) {
-            $models[] = $class;
-        }
-    }
-
-    return $models;
-}
-
 it('finds the models it is meant to check', function (): void {
-    expect(appModels())->toContain(TenancyProbe::class, Tenant::class);
+    expect(appModels())->toContain(SchoolMembership::class, Tenant::class);
 });
+
+/**
+ * Models whose tenant_id is nullable by design use the tenant read scope directly. Adding one is a
+ * reviewed decision with a reason.
+ */
+const NULLABLE_TENANT_MODELS = [
+    AuditLog::class => 'Platform-level audit rows have no school; reads are still scoped, and platform reads go through CrossTenant.',
+];
 
 it('requires BelongsToTenant on every model whose table has tenant_id, and only those', function (): void {
     $problems = [];
 
     foreach (appModels() as $class) {
+        if (array_key_exists($class, NULLABLE_TENANT_MODELS)) {
+            if (! (new $class)->hasGlobalScope(TenantScope::class)) {
+                $problems[] = "{$class}: nullable-tenant model must register TenantScope";
+            }
+
+            continue;
+        }
+
         $table = (new $class)->getTable();
         $hasColumn = Schema::hasColumn($table, 'tenant_id');
         $usesTrait = in_array(BelongsToTenant::class, class_uses_recursive($class), true);

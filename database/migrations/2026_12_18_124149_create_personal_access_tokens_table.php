@@ -9,12 +9,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * API tokens belong to one school: a token issued for school A is invisible on school B's
+     * host because the token model is tenant-scoped.
      */
     public function up(): void
     {
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
+            $table->foreignUlid('tenant_id')->constrained('tenants')->cascadeOnDelete();
             $table->ulidMorphs('tokenable');
             $table->text('name');
             $table->string('token', 64)->unique();
@@ -22,12 +24,11 @@ return new class extends Migration
             $table->timestamp('last_used_at')->nullable();
             $table->timestamp('expires_at')->nullable()->index();
             $table->timestamps();
+
+            $table->index(['tenant_id', 'tokenable_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('personal_access_tokens');

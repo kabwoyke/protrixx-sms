@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Api;
 
+use App\Domain\Identity\Exceptions\TooManyAttempts;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -32,6 +33,8 @@ final class ApiExceptionRenderer
         }
 
         return match (true) {
+            $e instanceof ApiError => $this->respond($e->status, $e->errorCode),
+            $e instanceof TooManyAttempts => $this->respond(429, 'too_many_requests')->withHeaders(['Retry-After' => (string) $e->retryAfterSeconds]),
             $e instanceof ValidationException => $this->respond(422, 'validation_failed', $e->errors()),
             $e instanceof AuthenticationException => $this->respond(401, 'unauthenticated'),
             $e instanceof AuthorizationException => $this->respond(403, 'forbidden'),

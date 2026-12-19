@@ -46,6 +46,22 @@
             <rect x="3" y="6" width="18" height="14" rx="2" />
             <path d="M3 10h18M16 15h2" />
             @break
+        @case('cog')
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2 12h3M19 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1" />
+            @break
+        @case('shield')
+            <path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z" />
+            <path d="M9 12l2 2 4-4" />
+            @break
+        @case('clipboard')
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <path d="M9 4V3h6v1M9 11h6M9 15h4" />
+            @break
+        @case('clock')
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+            @break
         @case('chat')
             <path d="M4 5h16v11H9l-5 4z" />
             @break

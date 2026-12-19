@@ -50,7 +50,7 @@ Reasoning:
 3. **Composite foreign keys** `(tenant_id, id)` between tenant tables: the harness table has the `(tenant_id, id)` unique key that makes them possible; the first real child tables must use them.
 4. **Super-admin and impersonation** need an explicit, audited way to act across tenants. None exists yet by design: there is no `withoutTenant()`.
 5. **No custom PHPStan rule.** The source-scan test covers the banned calls today. A PHPStan rule would give earlier feedback in editors; add if the scan proves too coarse.
-6. **Harness removal:** `TenancyProbe`, its migration, factory, `CountProbes` job and `TenancyProbes` component exist to prove isolation. Remove them in Phase 1 once the first real tenant table carries equivalent tests.
+6. **Harness removal (done in Phase 1):** `TenancyProbe`, its migration, factory, `CountProbes` job and `TenancyProbes` component are gone. The generic isolation suite (`tests/Feature/Tenancy/IsolationSuiteTest.php`) discovers every tenant-owned model, table and route instead, and a test-only job (`tests/Fixtures/TenantJobProbe.php`) keeps the tenant-aware-job pattern covered.
 7. **Context carries the tenant into every queued job**, including jobs that do not use `TenantAware`. That is safe (more context, never less) but means `TenantAware` is the explicit contract, not the only mechanism.
 8. **Shared dev server finding:** the lint originally scanned every database on the shared MySQL server. It is now restricted to this project's database. Use a dedicated MySQL user limited to this project's databases (open item for the owner).
 

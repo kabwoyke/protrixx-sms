@@ -1,0 +1,12 @@
+{
+  "note": "Ratios documented in .ai/guidelines/06-brand-and-ux.md; read by tests/js/contrast-parity.test.ts and tests/Unit/Support/ContrastTest.php so server and browser agree.",
+  "tolerance": 0.01,
+  "pairs": [
+    { "foreground": "#000000", "background": "#ffffff", "ratio": 21.0 },
+    { "foreground": "#ffffff", "background": "#ffffff", "ratio": 1.0 },
+    { "foreground": "#149EE2", "background": "#ffffff", "ratio": 2.99 },
+    { "foreground": "#1183BB", "background": "#ffffff", "ratio": 4.21 },
+    { "foreground": "#0D6996", "background": "#ffffff", "ratio": 6.04 },
+    { "foreground": "#0B1B2B", "background": "#149EE2", "ratio": 5.82 }
+  ]
+}

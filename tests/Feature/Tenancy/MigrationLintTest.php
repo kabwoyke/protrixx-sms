@@ -22,6 +22,12 @@ function projectTables(): array
 const GLOBAL_TABLES = [
     'migrations' => 'Laravel framework bookkeeping.',
     'tenants' => 'Root of tenancy: this table defines the tenants.',
+    'organizations' => 'School groups sit above tenancy; a tenant points at its organization.',
+    'permissions' => 'The catalogue of abilities is the same for every school; what a role holds is per school.',
+    'role_has_permissions' => 'Pivot reachable only through a tenant-scoped Role; it has no data of its own.',
+    'otp_codes' => 'SMS one-time codes identify a person by phone, not a school. Hashed, short-lived, pruned.',
+    'user_two_factors' => 'TOTP enrolment belongs to the global user. Encrypted at rest.',
+    'platform_admins' => 'Protrixx staff, not school users. They own no school data; the console reads schools through reviewed paths.',
     'users' => 'Global identity. School membership gets a tenant_id table in Phase 1.',
     'password_reset_tokens' => 'Auth plumbing keyed by email.',
     'sessions' => 'Framework session storage keyed by session id and user.',
@@ -29,8 +35,15 @@ const GLOBAL_TABLES = [
     'cache_locks' => 'Framework cache locks.',
     'jobs' => 'Framework queue storage. Payloads carry the tenant through Context and TenantAware.',
     'job_batches' => 'Framework queue bookkeeping.',
-    'personal_access_tokens' => 'Sanctum tokens belong to a global user. Tenant access is decided by membership, built in Phase 1.',
     'failed_jobs' => 'Framework queue failures. Payloads carry the tenant through Context.',
+];
+
+/**
+ * Tables whose tenant_id is deliberately nullable (rows that belong to no school). They still
+ * need a tenant-leading index, and their model must keep the tenant read scope.
+ */
+const NULLABLE_TENANT_TABLES = [
+    'audit_logs' => 'Platform-level actions (console sign-in, creating a school) belong to no school. Not a foreign key, so a trail outlives a removed school.',
 ];
 
 /**
@@ -69,7 +82,7 @@ it('gives every non-global table a NOT NULL tenant_id, a tenant-leading index an
     $report = [];
 
     foreach (projectTables() as $table) {
-        if (array_key_exists($table, GLOBAL_TABLES)) {
+        if (array_key_exists($table, GLOBAL_TABLES) || array_key_exists($table, NULLABLE_TENANT_TABLES)) {
             continue;
         }
 
@@ -81,6 +94,16 @@ it('gives every non-global table a NOT NULL tenant_id, a tenant-leading index an
     }
 
     expect($report)->toBe([]);
+});
+
+it('keeps nullable-tenant tables to a tenant column that is nullable with a tenant-leading index', function (): void {
+    foreach (array_keys(NULLABLE_TENANT_TABLES) as $table) {
+        $column = collect(Schema::getColumns($table))->firstWhere('name', 'tenant_id');
+
+        expect($column)->not->toBeNull("{$table} lost its tenant_id")
+            ->and($column['nullable'])->toBeTrue()
+            ->and(collect(Schema::getIndexes($table))->contains(fn (array $i): bool => ($i['columns'][0] ?? null) === 'tenant_id'))->toBeTrue("{$table} needs a tenant-leading index");
+    }
 });
 
 it('keeps the global allowlist free of tables that no longer exist', function (): void {

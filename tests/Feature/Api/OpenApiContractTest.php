@@ -30,8 +30,8 @@ it('matches the committed OpenAPI document', function (): void {
     expect($generated)->toEqual($committed);
 });
 
-it('documents the health endpoint and no internal test routes', function (): void {
+it('documents the public endpoints and no internal test routes', function (): void {
     $committed = json_decode((string) file_get_contents(base_path('docs/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
 
-    expect(array_keys($committed['paths']))->toBe(['/v1/health']);
+    expect(array_keys($committed['paths']))->toBe(['/v1/auth/token', '/v1/health']);
 });

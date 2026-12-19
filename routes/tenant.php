@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\AuditExportController;
+use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\LearnerDocumentController;
+use App\Http\Controllers\LearnerPhotoController;
+use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\SchoolLogoController;
+use App\Http\Middleware\EnsureSchoolMember;
+use App\Http\Middleware\RequireTwoFactorForAdmins;
+use App\Livewire\Tenant\Account\Devices;
+use App\Livewire\Tenant\Account\Security;
+use App\Livewire\Tenant\Audit\Index as AuditIndex;
+use App\Livewire\Tenant\Auth\ForgotPassword;
+use App\Livewire\Tenant\Auth\Login;
+use App\Livewire\Tenant\Auth\ResetPassword;
+use App\Livewire\Tenant\Classes\Index as ClassesIndex;
+use App\Livewire\Tenant\Dashboard;
+use App\Livewire\Tenant\Learners\Form as LearnersForm;
+use App\Livewire\Tenant\Learners\Index as LearnersIndex;
+use App\Livewire\Tenant\Learners\Show as LearnersShow;
+use App\Livewire\Tenant\Members\Index as MembersIndex;
+use App\Livewire\Tenant\Onboarding\Wizard as OnboardingWizard;
+use App\Livewire\Tenant\Roles\Edit as RolesEdit;
+use App\Livewire\Tenant\Roles\Index as RolesIndex;
+use App\Livewire\Tenant\Settings\Index as SettingsIndex;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * Routes served on a school's own subdomain. Loaded by bootstrap/app.php inside the web
+ * group, so ResolveTenant has already set the tenant before anything here runs. Every route
+ * needs permission middleware or an entry in the public-route allowlist (PublicRoutesTest).
+ */
+Route::domain('{school}.'.config('protrixx.central_domain'))->group(function (): void {
+    // The one-time link from the Protrixx console. Token-gated, single-use, rate limited.
+    Route::get('/impersonate/{token}', [ImpersonationController::class, 'consume'])->middleware('throttle:10,1')->name('impersonation.consume');
+
+    Route::middleware('guest')->group(function (): void {
+        Route::livewire('/login', Login::class)->name('login');
+        Route::livewire('/forgot-password', ForgotPassword::class)->name('password.request');
+        Route::livewire('/reset-password/{token}', ResetPassword::class)->name('password.reset');
+    });
+
+    Route::middleware(['auth', EnsureSchoolMember::class, RequireTwoFactorForAdmins::class])->group(function (): void {
+        Route::livewire('/', Dashboard::class)->name('tenant.home');
+        Route::livewire('/account/devices', Devices::class)->name('account.devices');
+        Route::livewire('/account/security', Security::class)->name('account.security');
+        Route::post('/logout', LogoutController::class)->name('logout');
+        Route::post('/impersonation/exit', [ImpersonationController::class, 'exit'])->name('impersonation.exit');
+
+        Route::livewire('/roles', RolesIndex::class)->middleware('permission:roles:view|roles:manage')->name('roles.index');
+        Route::livewire('/roles/create', RolesEdit::class)->middleware('permission:roles:manage')->name('roles.create');
+        Route::livewire('/roles/{role}/edit', RolesEdit::class)->middleware('permission:roles:manage')->name('roles.edit');
+        Route::livewire('/learners', LearnersIndex::class)->middleware('permission:learners:view')->name('learners.index');
+        Route::livewire('/learners/create', LearnersForm::class)->middleware('permission:learners:manage')->name('learners.create');
+        Route::livewire('/learners/{learner}', LearnersShow::class)->middleware('permission:learners:view')->name('learners.show');
+        Route::livewire('/learners/{learner}/edit', LearnersForm::class)->middleware('permission:learners:manage')->name('learners.edit');
+        Route::get('/learners/{learner}/documents/{document}', LearnerDocumentController::class)->middleware('permission:learners:view')->name('learners.documents.show');
+        Route::get('/learners/{learner}/photo', LearnerPhotoController::class)->middleware('permission:learners:view')->name('learners.photo');
+        Route::livewire('/classes', ClassesIndex::class)->middleware('permission:classes:view|classes:manage')->name('classes.index');
+        Route::livewire('/members', MembersIndex::class)->middleware('permission:members:view|members:manage')->name('members.index');
+        Route::livewire('/onboarding', OnboardingWizard::class)->middleware('permission:school:manage')->name('onboarding');
+        Route::get('/school/logo', SchoolLogoController::class)->name('school.logo');
+        Route::livewire('/settings', SettingsIndex::class)->middleware('permission:settings:manage')->name('settings.index');
+        Route::livewire('/audit', AuditIndex::class)->middleware('permission:audit:view')->name('audit.index');
+        Route::get('/audit/export', AuditExportController::class)->middleware('permission:audit:export')->name('audit.export');
+    });
+});

@@ -25,7 +25,7 @@ final class RedactSensitiveData implements ProcessorInterface
         'password', 'passwd', 'secret', 'token', 'authorization', 'apikey', 'cookie', 'passkey', 'credential',
         'phone', 'msisdn', 'mobile', 'email',
         'firstname', 'lastname', 'middlename', 'fullname', 'dateofbirth',
-        'idnumber', 'nationalid', 'birthcert', 'billref', 'accountreference',
+        'idnumber', 'nationalid', 'birthcert', 'assessmentno', 'billref', 'accountreference',
     ];
 
     /** Short keys that are only sensitive when they are the whole key (avoids matching "shipping"). */

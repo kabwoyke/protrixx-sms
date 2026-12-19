@@ -19,6 +19,23 @@ final class Tenancy
 {
     private const CONTEXT_KEY = 'tenant_id';
 
+    /** @var array<string, Closure(): void> run whenever the current school actually changes */
+    private static array $changeListeners = [];
+
+    /**
+     * Lets code that caches per-school state (for example loaded permissions) drop it when the
+     * school changes, without Tenancy knowing about that code.
+     *
+     * Listeners are keyed, so registering the same key again replaces the earlier one (the
+     * application can be booted more than once in tests).
+     *
+     * @param  Closure(): void  $listener
+     */
+    public static function onChange(string $key, Closure $listener): void
+    {
+        self::$changeListeners[$key] = $listener;
+    }
+
     public static function current(): ?string
     {
         $value = Context::get(self::CONTEXT_KEY);
@@ -43,12 +60,29 @@ final class Tenancy
             throw new InvalidArgumentException('A tenant id must be a ULID.');
         }
 
+        $changed = self::current() !== $tenantId;
         Context::add(self::CONTEXT_KEY, $tenantId);
+
+        if ($changed) {
+            self::notifyChanged();
+        }
     }
 
     public static function clear(): void
     {
+        $changed = self::current() !== null;
         Context::forget(self::CONTEXT_KEY);
+
+        if ($changed) {
+            self::notifyChanged();
+        }
+    }
+
+    private static function notifyChanged(): void
+    {
+        foreach (self::$changeListeners as $listener) {
+            $listener();
+        }
     }
 
     /**
