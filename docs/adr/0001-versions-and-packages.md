@@ -23,7 +23,9 @@ Phase 0 pins what the project is built on, so later phases use APIs that match w
 
 ### Quality tooling (all dev-only)
 
-Pest 4.7.8 (with the Laravel and browser plugins), PHPUnit 12.5.33, Larastan 3.16.0 at level 8, Pint 1.33.0, Infection 0.35.16 (installed, no config until grading or ledger logic exists), Vitest 5.1.2, TypeScript 6.0.3, ESLint 10.17.0, commitlint, Playwright 1.66.1, `opis/json-schema` 2.6.3 and `ajv` 8.20.0 (validate the grading JSON schema in both test suites), `dedoc/scramble` 0.13.55 (OpenAPI).
+Pest 4.7.8 (with the Laravel and browser plugins), PHPUnit 12.5.33, Larastan 3.16.0 at level 8, Pint 1.33.0, Infection 0.35.16 (installed, no config until grading or ledger logic exists), Vitest 5.1.2, TypeScript 6.0.3, ESLint 10.17.0, Playwright 1.66.1, `opis/json-schema` 2.6.3 and `ajv` 8.20.0 (validate the grading JSON schema in both test suites), `dedoc/scramble` 0.13.55 (OpenAPI).
+
+Update 2026-12-19: commitlint and the `commit-msg` hook were removed at the owner's request.
 
 `composer verify` runs Pint, Larastan, Pest, ESLint, `tsc`, Vitest and the build. A production install (`composer install --no-dev`) removes Boost, Pest, Larastan, Infection, Scramble and `opis/json-schema`; CI proves it.
 

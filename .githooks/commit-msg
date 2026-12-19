@@ -1,3 +1,0 @@
-#!/bin/sh
-# Enforce Conventional Commits. Enable with: npm run hooks:install
-npx --no-install commitlint --edit "$1"
