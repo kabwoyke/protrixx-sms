@@ -40,6 +40,39 @@ final class GenerateAdmissionNumber
         });
     }
 
+    /**
+     * The next $count numbers at once, for a bulk import, with one lock and two queries.
+     *
+     * @param  list<string>  $alsoTaken  numbers about to be used that are not saved yet
+     * @return list<string>
+     */
+    public function reserve(int $year, int $count, array $alsoTaken = []): array
+    {
+        if ($count === 0) {
+            return [];
+        }
+
+        $format = (string) $this->settings->get(SettingCatalogue::ADMISSION_NUMBER_FORMAT);
+        $scope = str_contains($format, '{YYYY}') ? (string) $year : 'all';
+
+        return DB::transaction(function () use ($format, $scope, $year, $count, $alsoTaken): array {
+            $counter = $this->lockedCounter($scope);
+            $taken = array_fill_keys(array_map(mb_strtolower(...), [...Learner::withTrashed()->pluck('admission_no')->all(), ...$alsoTaken]), true);
+            $numbers = [];
+
+            while (count($numbers) < $count) {
+                $candidate = $this->render($format, $year, ++$counter->last_number);
+                if (! isset($taken[mb_strtolower($candidate)])) {
+                    $numbers[] = $candidate;
+                }
+            }
+
+            $counter->save();
+
+            return $numbers;
+        });
+    }
+
     public function render(string $format, int $year, int $number): string
     {
         $withYear = str_replace('{YYYY}', (string) $year, $format);

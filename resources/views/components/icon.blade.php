@@ -31,6 +31,12 @@
             <circle cx="17.5" cy="9" r="2.5" />
             <path d="M17.5 14c2.4 0 4 1.7 4 4.5" />
             @break
+        @case('transfer')
+            <path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />
+            @break
+        @case('chevron-down')
+            <path d="M6 9l6 6 6-6" />
+            @break
         @case('book')
             <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
             <path d="M5 17a3 3 0 0 1 3-3h11" />

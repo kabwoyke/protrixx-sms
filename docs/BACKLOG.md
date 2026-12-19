@@ -36,3 +36,4 @@ Ideas and follow-ups that are out of the current phase. Nothing here is started.
 - Permission helper `resources/js/lib/permissions.ts` exists but no screen uses it yet; use it for UI gating when the first interactive module needs it.
 - `ProvisionSchoolRoles` cannot add a new ability to roles that already exist; build a reviewed "upgrade role templates" command before the first template change after launch.
 - Sidebar navigation for the staff shell if the header menu gets crowded (check with a real browser at tablet width).
+- Phase 2 import: staff import; queued imports with progress if a school needs more than 5,000 rows or the request time becomes a problem (imports currently run inside the request).

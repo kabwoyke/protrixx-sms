@@ -29,12 +29,12 @@
 
         <header x-data="{ open: false }" x-on:livewire:navigated.window="open = false"
                 class="sticky top-0 z-40 border-b border-edge-subtle bg-surface/90 backdrop-blur no-print">
-            <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+            <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
                 <a href="{{ url('/') }}" wire:navigate class="rounded-lg" aria-label="{{ config('app.name') }}">
                     <x-brand-mark />
                 </a>
 
-                <nav aria-label="{{ __('ui.nav.label') }}" class="ml-4 hidden items-center gap-1 md:flex">
+                <nav aria-label="{{ __('ui.nav.label') }}" class="ml-4 hidden items-center gap-1 lg:flex">
                     @if (\App\Support\Tenancy\Tenancy::check() && auth()->check())
                         <x-staff-nav />
                     @else
@@ -42,13 +42,13 @@
                     @endif
                 </nav>
 
-                <div class="ml-auto flex items-center gap-2">
+                <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
                     @auth
                         <div x-data="{ account: false }" x-on:keydown.escape.window="account = false" x-on:click.outside="account = false" class="relative">
                             <button type="button" x-on:click="account = !account" x-bind:aria-expanded="account.toString()" aria-haspopup="true"
                                     class="inline-flex h-9 items-center gap-2 rounded-lg border border-edge-subtle px-3 text-sm font-medium text-content hover:bg-surface-muted">
                                 <x-icon name="users" class="size-4" />
-                                <span class="max-w-32 truncate">{{ auth()->user()->name }}</span>
+                                <span class="max-w-32 truncate max-sm:sr-only lg:max-xl:sr-only">{{ auth()->user()->name }}</span>
                             </button>
                             <div x-show="account" x-cloak x-transition.opacity.duration.100ms
                                  class="absolute right-0 mt-2 w-60 rounded-xl border border-edge-subtle bg-surface-raised p-2 shadow-lg">
@@ -64,7 +64,7 @@
                     <x-locale-switcher />
                     <x-theme-toggle />
                     <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open.toString()" aria-controls="mobile-menu"
-                            class="inline-flex size-9 items-center justify-center rounded-lg border border-edge-subtle text-content hover:bg-surface-muted md:hidden">
+                            class="inline-flex size-9 items-center justify-center rounded-lg border border-edge-subtle text-content hover:bg-surface-muted lg:hidden">
                         <span x-show="!open"><x-icon name="menu" /><span class="sr-only">{{ __('ui.menu.open') }}</span></span>
                         <span x-show="open" x-cloak><x-icon name="x" /><span class="sr-only">{{ __('ui.menu.close') }}</span></span>
                     </button>
@@ -72,7 +72,7 @@
             </div>
 
             <nav id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms aria-label="{{ __('ui.nav.label') }}"
-                 class="border-t border-edge-subtle bg-surface px-4 py-3 md:hidden">
+                 class="border-t border-edge-subtle bg-surface px-4 py-3 lg:hidden">
                 @if (\App\Support\Tenancy\Tenancy::check() && auth()->check())
                     <x-staff-nav :mobile="true" />
                 @else

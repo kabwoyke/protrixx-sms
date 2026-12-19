@@ -29,6 +29,7 @@ final class StaffNavigation
         $items[] = ['key' => 'learners', 'route' => 'learners.index', 'icon' => 'users', 'any' => [P::LEARNERS_VIEW]];
         $items[] = ['key' => 'admissions', 'route' => 'admissions.index', 'icon' => 'users', 'any' => [P::ADMISSIONS_MANAGE]];
         $items[] = ['key' => 'classes', 'route' => 'classes.index', 'icon' => 'users', 'any' => [P::CLASSES_VIEW, P::CLASSES_MANAGE]];
+        $items[] = ['key' => 'imports', 'route' => 'imports.index', 'icon' => 'transfer', 'any' => [P::IMPORTS_RUN]];
         $items[] = ['key' => 'members', 'route' => 'members.index', 'icon' => 'users', 'any' => [P::MEMBERS_VIEW, P::MEMBERS_MANAGE]];
         $items[] = ['key' => 'staff', 'route' => 'staff.index', 'icon' => 'users', 'any' => [P::STAFF_VIEW, P::STAFF_MANAGE]];
         $items[] = ['key' => 'roles', 'route' => 'roles.index', 'icon' => 'shield', 'any' => [P::ROLES_VIEW, P::ROLES_MANAGE]];
