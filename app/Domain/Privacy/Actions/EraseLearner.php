@@ -10,6 +10,7 @@ use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\Models\LearnerStatusHistory;
 use App\Domain\Consent\Models\Consent;
+use App\Domain\Curriculum\Models\SubjectSelection;
 use App\Domain\Imports\Models\ImportRow;
 use App\Domain\Learners\Models\Guardian;
 use App\Domain\Learners\Models\Learner;
@@ -68,6 +69,7 @@ final class EraseLearner
             Consent::query()->where('learner_id', $id)->delete();
             LearnerGuardian::query()->where('learner_id', $id)->delete();
             Enrolment::query()->where('learner_id', $id)->delete();
+            SubjectSelection::query()->where('learner_id', $id)->delete();
             AdmissionApplication::query()->where('learner_id', $id)->delete();
             ImportRow::query()->where('learner_id', $id)->update(['learner_id' => null, 'guardian_id' => null, 'data' => null]);
             $this->deleteHistory($id);

@@ -15,6 +15,7 @@
         "scout-development",
         "livewire-development",
         "tailwindcss-development",
+        "academic-structure",
         "auth-rbac-audit",
         "cbc-assessment",
         "data-protection-kenya",

@@ -33,7 +33,11 @@
                                 <p class="text-sm text-muted">{{ __('ui.dashboard.panels.'.$panel.'.text') }}</p>
                             </div>
                         </div>
-                        <x-ui.badge variant="neutral">{{ __('ui.dashboard.coming_soon') }}</x-ui.badge>
+                        @if ($panel === 'teaching')
+                            @include('livewire.tenant.partials.teaching', ['home' => $teaching])
+                        @else
+                            <x-ui.badge variant="neutral">{{ __('ui.dashboard.coming_soon') }}</x-ui.badge>
+                        @endif
                     </x-ui.card>
                 </li>
             @endforeach

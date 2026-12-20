@@ -4,13 +4,11 @@
         <p class="text-muted">{{ __('ui.rollover.intro') }}</p>
     </div>
 
-    @foreach (['to', 'classes', 'effective_on'] as $key)
+    @foreach (['operation', 'classes'] as $key)
         @error($key) <x-ui.alert variant="danger">{{ $message }}</x-ui.alert> @enderror
     @endforeach
 
-    @if ($result !== [])
-        <x-ui.alert variant="info">{{ __('ui.rollover.done', $result) }}</x-ui.alert>
-    @endif
+    <x-operation-status :operation="$operation" done="ui.rollover.done" />
 
     <x-ui.card class="grid gap-4 sm:grid-cols-3">
         @foreach (['from', 'to'] as $field)
@@ -71,7 +69,7 @@
             @if ($missing && $canCreate)
                 <x-ui.button type="button" variant="secondary" wire:click="createClasses">{{ __('ui.rollover.create_classes') }}</x-ui.button>
             @endif
-            <x-ui.button type="button" wire:click="run" wire:confirm="{{ __('ui.rollover.confirm') }}" wire:loading.attr="disabled">{{ __('ui.rollover.run') }}</x-ui.button>
+            <x-ui.button type="button" wire:click="run" wire:confirm="{{ __('ui.rollover.confirm') }}" wire:loading.attr="disabled" :disabled="$operation?->isActive()">{{ __('ui.rollover.run') }}</x-ui.button>
         </div>
     @endif
 </div>

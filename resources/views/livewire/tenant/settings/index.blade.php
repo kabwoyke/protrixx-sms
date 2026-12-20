@@ -29,6 +29,8 @@
                 @error('defaultLocale') <p role="alert" class="mt-1.5 text-sm font-medium text-danger">{{ $message }}</p> @enderror
             </div>
             <x-ui.field name="admissionNumberFormat" :label="__('ui.settings.admission_format')" :hint="__('ui.settings.admission_format_help')" wire:model="admissionNumberFormat" :error="$errors->first('admissionNumberFormat')" />
+            <x-ui.field name="legacyMin" type="number" min="0" max="20" :label="__('ui.settings.legacy_min')" :hint="__('ui.settings.legacy_help')" wire:model="legacyMin" :error="$errors->first('legacyMin')" />
+            <x-ui.field name="legacyMax" type="number" min="0" max="20" :label="__('ui.settings.legacy_max')" :hint="__('ui.settings.legacy_help')" wire:model="legacyMax" :error="$errors->first('legacyMax')" />
         </x-ui.card>
 
         <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save">{{ __('ui.save') }}</x-ui.button>

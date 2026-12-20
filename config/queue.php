@@ -42,7 +42,8 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
-            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            // Longer than the longest job's timeout (RunBulkOperation), or it would run twice.
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 400),
             'after_commit' => false,
         ],
 

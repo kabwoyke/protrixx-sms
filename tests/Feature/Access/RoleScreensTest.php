@@ -118,7 +118,7 @@ describe('the role editor', function (): void {
         $this->actingAs($this->head);
         $bursar = Role::query()->where('template_key', 'bursar')->firstOrFail();
 
-        Livewire::test(RolesEdit::class, ['role' => $bursar->id])->assertSet('name', 'Bursar')->assertSet('permissions', [P::DASHBOARD_FINANCE])
+        Livewire::test(RolesEdit::class, ['role' => $bursar->id])->assertSet('name', 'Bursar')->assertSet('permissions', [P::CALENDAR_VIEW, P::DASHBOARD_FINANCE])
             ->set('permissions', [P::DASHBOARD_FINANCE, P::AUDIT_VIEW])->call('save')->assertHasNoErrors();
 
         expect($bursar->fresh()->permissions->pluck('name')->sort()->values()->all())->toBe([P::AUDIT_VIEW, P::DASHBOARD_FINANCE]);

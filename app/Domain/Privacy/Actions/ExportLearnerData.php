@@ -10,6 +10,7 @@ use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\Models\LearnerStatusHistory;
 use App\Domain\Consent\Models\Consent;
+use App\Domain\Curriculum\Models\SubjectSelection;
 use App\Domain\Learners\Models\Learner;
 use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Platform\SupportSession;
@@ -59,6 +60,13 @@ final class ExportLearnerData
                 'from' => $h->fromClass?->displayName(),
                 'to' => $h->toClass?->displayName(),
                 'note' => $h->note,
+            ])->all(),
+            'subject_choices' => SubjectSelection::query()->with(['subjects', 'combination'])->where('learner_id', $learner->id)->orderBy('chosen_on')->orderBy('id')->get()->map(fn (SubjectSelection $s): array => [
+                'combination' => $s->combination?->name,
+                'subjects' => $s->subjects->pluck('name')->all(),
+                'from' => $s->chosen_on->toDateString(),
+                'to' => $s->ended_on?->toDateString(),
+                'reason' => $s->reason,
             ])->all(),
             'consents' => Consent::query()->where('learner_id', $learner->id)->orderBy('created_at')->get()->map(fn (Consent $c): array => [
                 'purpose' => $c->purpose->value,

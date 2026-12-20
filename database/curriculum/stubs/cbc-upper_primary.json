@@ -1,0 +1,240 @@
+{
+  "curriculum": "cbc",
+  "band": "upper_primary",
+  "version": "stub-1",
+  "source": "Invented placeholder, not curriculum content",
+  "subjects": [
+    {
+      "code": "stub-a",
+      "name": "STUB Subject A",
+      "strands": [
+        {
+          "code": "s1",
+          "name": "STUB Strand 1",
+          "sub_strands": [
+            {
+              "code": "s1.1",
+              "name": "STUB Sub-strand 1.1",
+              "outcomes": [
+                {
+                  "code": "s1.1.1",
+                  "text": "STUB learning outcome 1.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s1.2",
+              "name": "STUB Sub-strand 1.2",
+              "outcomes": [
+                {
+                  "code": "s1.2.1",
+                  "text": "STUB learning outcome 1.2.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "s2",
+          "name": "STUB Strand 2",
+          "sub_strands": [
+            {
+              "code": "s2.1",
+              "name": "STUB Sub-strand 2.1",
+              "outcomes": [
+                {
+                  "code": "s2.1.1",
+                  "text": "STUB learning outcome 2.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s2.2",
+              "name": "STUB Sub-strand 2.2",
+              "outcomes": [
+                {
+                  "code": "s2.2.1",
+                  "text": "STUB learning outcome 2.2.1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "stub-b",
+      "name": "STUB Subject B",
+      "strands": [
+        {
+          "code": "s1",
+          "name": "STUB Strand 1",
+          "sub_strands": [
+            {
+              "code": "s1.1",
+              "name": "STUB Sub-strand 1.1",
+              "outcomes": [
+                {
+                  "code": "s1.1.1",
+                  "text": "STUB learning outcome 1.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s1.2",
+              "name": "STUB Sub-strand 1.2",
+              "outcomes": [
+                {
+                  "code": "s1.2.1",
+                  "text": "STUB learning outcome 1.2.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "s2",
+          "name": "STUB Strand 2",
+          "sub_strands": [
+            {
+              "code": "s2.1",
+              "name": "STUB Sub-strand 2.1",
+              "outcomes": [
+                {
+                  "code": "s2.1.1",
+                  "text": "STUB learning outcome 2.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s2.2",
+              "name": "STUB Sub-strand 2.2",
+              "outcomes": [
+                {
+                  "code": "s2.2.1",
+                  "text": "STUB learning outcome 2.2.1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "stub-c",
+      "name": "STUB Subject C",
+      "strands": [
+        {
+          "code": "s1",
+          "name": "STUB Strand 1",
+          "sub_strands": [
+            {
+              "code": "s1.1",
+              "name": "STUB Sub-strand 1.1",
+              "outcomes": [
+                {
+                  "code": "s1.1.1",
+                  "text": "STUB learning outcome 1.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s1.2",
+              "name": "STUB Sub-strand 1.2",
+              "outcomes": [
+                {
+                  "code": "s1.2.1",
+                  "text": "STUB learning outcome 1.2.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "s2",
+          "name": "STUB Strand 2",
+          "sub_strands": [
+            {
+              "code": "s2.1",
+              "name": "STUB Sub-strand 2.1",
+              "outcomes": [
+                {
+                  "code": "s2.1.1",
+                  "text": "STUB learning outcome 2.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s2.2",
+              "name": "STUB Sub-strand 2.2",
+              "outcomes": [
+                {
+                  "code": "s2.2.1",
+                  "text": "STUB learning outcome 2.2.1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "stub-d",
+      "name": "STUB Subject D",
+      "strands": [
+        {
+          "code": "s1",
+          "name": "STUB Strand 1",
+          "sub_strands": [
+            {
+              "code": "s1.1",
+              "name": "STUB Sub-strand 1.1",
+              "outcomes": [
+                {
+                  "code": "s1.1.1",
+                  "text": "STUB learning outcome 1.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s1.2",
+              "name": "STUB Sub-strand 1.2",
+              "outcomes": [
+                {
+                  "code": "s1.2.1",
+                  "text": "STUB learning outcome 1.2.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "s2",
+          "name": "STUB Strand 2",
+          "sub_strands": [
+            {
+              "code": "s2.1",
+              "name": "STUB Sub-strand 2.1",
+              "outcomes": [
+                {
+                  "code": "s2.1.1",
+                  "text": "STUB learning outcome 2.1.1"
+                }
+              ]
+            },
+            {
+              "code": "s2.2",
+              "name": "STUB Sub-strand 2.2",
+              "outcomes": [
+                {
+                  "code": "s2.2.1",
+                  "text": "STUB learning outcome 2.2.1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

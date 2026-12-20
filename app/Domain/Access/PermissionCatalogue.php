@@ -52,6 +52,22 @@ final class PermissionCatalogue
 
     public const LIFECYCLE_MANAGE = 'lifecycle:manage';
 
+    public const CURRICULUM_VIEW = 'curriculum:view';
+
+    public const CURRICULUM_MANAGE = 'curriculum:manage';
+
+    public const SELECTIONS_MANAGE = 'selections:manage';
+
+    public const ALLOCATIONS_MANAGE = 'allocations:manage';
+
+    public const TIMETABLE_VIEW = 'timetable:view';
+
+    public const TIMETABLE_MANAGE = 'timetable:manage';
+
+    public const CALENDAR_VIEW = 'calendar:view';
+
+    public const CALENDAR_MANAGE = 'calendar:manage';
+
     public const STAFF_VIEW = 'staff:view';
 
     public const STAFF_MANAGE = 'staff:manage';
@@ -82,6 +98,7 @@ final class PermissionCatalogue
             'people' => [self::MEMBERS_VIEW, self::MEMBERS_MANAGE, self::ROLES_VIEW, self::ROLES_MANAGE],
             'learners' => [self::LEARNERS_VIEW, self::LEARNERS_VIEW_ALL, self::LEARNERS_MANAGE, self::LEARNERS_MEDICAL, self::GUARDIANS_MANAGE, self::ADMISSIONS_MANAGE, self::LIFECYCLE_MANAGE],
             'classes' => [self::CLASSES_VIEW, self::CLASSES_MANAGE],
+            'academics' => [self::CURRICULUM_VIEW, self::CURRICULUM_MANAGE, self::SELECTIONS_MANAGE, self::ALLOCATIONS_MANAGE, self::TIMETABLE_VIEW, self::TIMETABLE_MANAGE, self::CALENDAR_VIEW, self::CALENDAR_MANAGE],
             'staff' => [self::STAFF_VIEW, self::STAFF_MANAGE],
             'data' => [self::IMPORTS_RUN, self::CONSENT_MANAGE, self::DSR_MANAGE],
             'oversight' => [self::AUDIT_VIEW, self::AUDIT_EXPORT],

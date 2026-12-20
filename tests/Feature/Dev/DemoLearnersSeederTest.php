@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\BulkOperations\Actions\StartBulkOperation;
+use App\Domain\BulkOperations\BulkOperationType;
 use App\Domain\Classes\Actions\CreateRolloverClasses;
-use App\Domain\Classes\Actions\RunRollover;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Learners\Models\Learner;
 use App\Domain\School\Models\AcademicYear;
@@ -28,7 +29,11 @@ it('fills the demo secondary school, once, and rolls the whole of it into the ne
 
     app(CreateRolloverClasses::class)->handle($old->id, $new->id);
     $start = microtime(true);
-    $done = app(RunRollover::class)->handle($old->id, $new->id, $old->ends_on->toDateString());
+    // Through the background job (run at once by the test queue), as the screen starts it.
+    $operation = app(StartBulkOperation::class)->handle(BulkOperationType::Rollover, [
+        'from' => $old->id, 'to' => $new->id, 'effective_on' => $old->ends_on->toDateString(), 'exceptions' => [],
+    ]);
+    $done = $operation->fresh()->result;
     fwrite(STDERR, sprintf("\nRollover of %d learners: %.1f s\n", DemoLearnersSeeder::COUNT, microtime(true) - $start));
 
     expect($done['promoted'] + $done['graduated'])->toBe(DemoLearnersSeeder::COUNT)

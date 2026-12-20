@@ -29,6 +29,10 @@ final class StaffNavigation
         $items[] = ['key' => 'learners', 'route' => 'learners.index', 'icon' => 'users', 'any' => [P::LEARNERS_VIEW]];
         $items[] = ['key' => 'admissions', 'route' => 'admissions.index', 'icon' => 'users', 'any' => [P::ADMISSIONS_MANAGE]];
         $items[] = ['key' => 'classes', 'route' => 'classes.index', 'icon' => 'users', 'any' => [P::CLASSES_VIEW, P::CLASSES_MANAGE]];
+        $items[] = ['key' => 'subjects', 'route' => 'subjects.index', 'icon' => 'clipboard', 'any' => [P::CURRICULUM_VIEW, P::CURRICULUM_MANAGE]];
+        $items[] = ['key' => 'allocations', 'route' => 'allocations.index', 'icon' => 'clipboard', 'any' => [P::ALLOCATIONS_MANAGE, P::CURRICULUM_VIEW]];
+        $items[] = ['key' => 'timetable', 'route' => 'timetable.index', 'icon' => 'clipboard', 'any' => [P::TIMETABLE_VIEW, P::TIMETABLE_MANAGE]];
+        $items[] = ['key' => 'calendar', 'route' => 'calendar.index', 'icon' => 'clock', 'any' => [P::CALENDAR_VIEW, P::CALENDAR_MANAGE]];
         $items[] = ['key' => 'imports', 'route' => 'imports.index', 'icon' => 'transfer', 'any' => [P::IMPORTS_RUN]];
         $items[] = ['key' => 'privacy', 'route' => 'privacy.index', 'icon' => 'shield', 'any' => [P::DSR_MANAGE]];
         $items[] = ['key' => 'members', 'route' => 'members.index', 'icon' => 'users', 'any' => [P::MEMBERS_VIEW, P::MEMBERS_MANAGE]];

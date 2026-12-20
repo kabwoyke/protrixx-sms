@@ -21,6 +21,10 @@ function projectTables(): array
  */
 const GLOBAL_TABLES = [
     'migrations' => 'Laravel framework bookkeeping.',
+    'catalogue_subjects' => 'Curriculum reference data, the same for every school; written only by curriculum:load.',
+    'catalogue_strands' => 'Curriculum reference data, the same for every school; written only by curriculum:load.',
+    'catalogue_sub_strands' => 'Curriculum reference data, the same for every school; written only by curriculum:load.',
+    'catalogue_outcomes' => 'Curriculum reference data, the same for every school; written only by curriculum:load.',
     'tenants' => 'Root of tenancy: this table defines the tenants.',
     'organizations' => 'School groups sit above tenancy; a tenant points at its organization.',
     'permissions' => 'The catalogue of abilities is the same for every school; what a role holds is per school.',

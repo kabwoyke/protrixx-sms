@@ -63,7 +63,7 @@ describe('saving a role', function (): void {
         app(SaveRole::class)->handle($bursar, 'Finance Officer', [P::DASHBOARD_FINANCE, P::AUDIT_VIEW]);
 
         $row = AuditLog::query()->where('action', 'role.updated')->sole();
-        expect($row->before)->toBe(['name' => 'Bursar', 'permissions' => [P::DASHBOARD_FINANCE]])
+        expect($row->before)->toBe(['name' => 'Bursar', 'permissions' => [P::CALENDAR_VIEW, P::DASHBOARD_FINANCE]])
             ->and($row->after)->toBe(['name' => 'Finance Officer', 'permissions' => [P::AUDIT_VIEW, P::DASHBOARD_FINANCE]]);
     });
 

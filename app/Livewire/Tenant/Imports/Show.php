@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Livewire\Tenant\Imports;
 
 use App\Domain\Access\PermissionCatalogue as P;
-use App\Domain\Imports\Actions\CommitLearnerImport;
+use App\Domain\BulkOperations\Actions\StartBulkOperation;
+use App\Domain\BulkOperations\BulkOperationType;
+use App\Domain\BulkOperations\Models\BulkOperation;
 use App\Domain\Imports\Actions\RollbackImport;
 use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Imports\Models\ImportRow;
@@ -30,9 +32,9 @@ class Show extends Component
         $this->batchId = $batch->id;
     }
 
-    public function commit(CommitLearnerImport $commit): void
+    public function commit(StartBulkOperation $start): void
     {
-        $commit->handle($this->batch());
+        $start->handle(BulkOperationType::ImportCommit, ['batch' => $this->batch()->id]);
         $this->resetPage();
     }
 
@@ -48,6 +50,7 @@ class Show extends Component
 
         return view('livewire.tenant.imports.show', [
             'batch' => $batch,
+            'operation' => BulkOperation::query()->where('type', BulkOperationType::ImportCommit)->where('input->batch', $batch->id)->latest('id')->first(),
             'problems' => ImportRow::query()->where('import_batch_id', $batch->id)->whereNotNull('errors')->orderBy('row_number')->paginate(50),
         ])->title($batch->original_name);
     }

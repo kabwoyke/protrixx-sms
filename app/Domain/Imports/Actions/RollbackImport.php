@@ -10,6 +10,7 @@ use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\Models\LearnerStatusHistory;
 use App\Domain\Consent\Models\Consent;
+use App\Domain\Curriculum\Models\SubjectSelection;
 use App\Domain\Imports\HeavyRequest;
 use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Imports\Models\ImportRow;
@@ -74,6 +75,7 @@ final class RollbackImport
         return Learner::withTrashed()->whereKey($ids)->where(fn ($q) => $q->whereColumn('updated_at', '>', 'created_at')->orWhereNotNull('deleted_at'))->exists()
             || LearnerStatusHistory::query()->whereIn('learner_id', $ids)->exists()
             || Consent::query()->whereIn('learner_id', $ids)->exists()
+            || SubjectSelection::query()->whereIn('learner_id', $ids)->exists()
             || LearnerDocument::query()->whereIn('learner_id', $ids)->exists()
             || LearnerMedicalNote::query()->whereIn('learner_id', $ids)->exists()
             || DataSubjectRequest::query()->whereIn('learner_id', $ids)->exists()

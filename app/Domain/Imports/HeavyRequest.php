@@ -11,7 +11,10 @@ final class HeavyRequest
 
     public static function allow(): void
     {
-        set_time_limit(180);
+        // In a queue worker the limit would outlive the job; the job has its own timeout.
+        if (! app()->runningInConsole()) {
+            set_time_limit(180);
+        }
 
         $limit = ini_parse_quantity((string) ini_get('memory_limit'));
         if ($limit > 0 && $limit < self::MEMORY_BYTES) {

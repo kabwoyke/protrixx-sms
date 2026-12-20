@@ -127,7 +127,7 @@ describe('typed settings', function (): void {
     it('lists every setting with its effective value', function (): void {
         app(SetTenantSetting::class)->handle(S::DEFAULT_LOCALE, 'sw');
 
-        expect(app(TenantSettings::class)->all())->toBe([S::REQUIRE_TWO_FACTOR_FOR_ADMINS => false, S::DEFAULT_LOCALE => 'sw', S::ADMISSION_NUMBER_FORMAT => '{NNNN}']);
+        expect(app(TenantSettings::class)->all())->toBe([S::REQUIRE_TWO_FACTOR_FOR_ADMINS => false, S::DEFAULT_LOCALE => 'sw', S::ADMISSION_NUMBER_FORMAT => '{NNNN}', S::LEGACY_SUBJECTS_MIN => 0, S::LEGACY_SUBJECTS_MAX => 0, S::TIMETABLE_DAYS => 5]);
     });
 });
 
@@ -182,7 +182,7 @@ describe('the settings screen', function (): void {
         Livewire::test(Index::class)->assertSet('requireTwoFactor', false)->assertSet('defaultLocale', 'en')
             ->set('requireTwoFactor', true)->set('defaultLocale', 'sw')->call('save')->assertHasNoErrors()->assertSet('saved', true);
 
-        expect(app(TenantSettings::class)->all())->toBe([S::REQUIRE_TWO_FACTOR_FOR_ADMINS => true, S::DEFAULT_LOCALE => 'sw', S::ADMISSION_NUMBER_FORMAT => '{NNNN}']);
+        expect(app(TenantSettings::class)->all())->toBe([S::REQUIRE_TWO_FACTOR_FOR_ADMINS => true, S::DEFAULT_LOCALE => 'sw', S::ADMISSION_NUMBER_FORMAT => '{NNNN}', S::LEGACY_SUBJECTS_MIN => 0, S::LEGACY_SUBJECTS_MAX => 0, S::TIMETABLE_DAYS => 5]);
     });
 
     it('rejects a language the product does not offer', function (): void {

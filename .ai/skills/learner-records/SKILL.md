@@ -27,6 +27,7 @@ Add it to all three, with a test:
 - MySQL fills a FULLTEXT index only on commit: full-text tests go in `tests/Search` (migrated database, no wrapping transaction).
 
 ## Bulk work
+- Anything that can take more than a few seconds runs in the background: add a case to `BulkOperations\BulkOperationType` and start it with `StartBulkOperation`. Show it with `<x-operation-status>`. Put ids and choices in `input`, never personal details.
 - `Imports\BulkInsert` skips model events: the school is set by the helper, and you record one audit entry for the batch.
 - Moving learners goes through `Classes\Actions\ApplyLifecycle` (rollover uses it too), so history is always written.
 

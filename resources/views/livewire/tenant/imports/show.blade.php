@@ -10,7 +10,7 @@
     <x-ui.card class="space-y-3">
         @if ($batch->status === 'checked')
             <p>{{ __('ui.imports.ready', ['good' => $batch->total_rows - $batch->error_rows, 'total' => $batch->total_rows, 'errors' => $batch->error_rows]) }}</p>
-            @if ($batch->total_rows > $batch->error_rows)
+            @if ($batch->total_rows > $batch->error_rows && ! $operation?->isActive())
                 <x-ui.button type="button" wire:click="commit" wire:loading.attr="disabled" wire:confirm="{{ __('ui.imports.confirm_commit') }}">{{ __('ui.imports.commit', ['count' => $batch->total_rows - $batch->error_rows]) }}</x-ui.button>
             @endif
         @elseif ($batch->status === 'imported')
@@ -20,6 +20,8 @@
         @else
             <p>{{ __('ui.imports.rolled_back') }}</p>
         @endif
+        <x-operation-status :operation="$operation" />
+        @error('operation') <p role="alert" class="text-sm font-medium text-danger">{{ $message }}</p> @enderror
         <p wire:loading wire:target="commit,rollback" role="status" class="text-sm text-muted">{{ __('ui.imports.working') }}</p>
         @error('batch') <p role="alert" class="text-sm font-medium text-danger">{{ $message }}</p> @enderror
     </x-ui.card>

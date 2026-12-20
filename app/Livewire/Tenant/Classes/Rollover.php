@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Tenant\Classes;
 
 use App\Domain\Access\PermissionCatalogue as P;
+use App\Domain\BulkOperations\Actions\StartBulkOperation;
+use App\Domain\BulkOperations\BulkOperationType;
+use App\Domain\BulkOperations\Models\BulkOperation;
 use App\Domain\Classes\Actions\CreateRolloverClasses;
-use App\Domain\Classes\Actions\RunRollover;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\RolloverPlan;
 use App\Domain\School\Models\AcademicYear;
@@ -33,10 +35,6 @@ class Rollover extends Component
     /** @var array<string, string> learner id => "repeat" or "skip"; everyone else moves up */
     public array $exceptions = [];
 
-    /** @var array{promoted?: int, repeated?: int, graduated?: int, skipped?: int} */
-    #[Locked]
-    public array $result = [];
-
     public function mount(): void
     {
         abort_unless(Gate::allows(P::LIFECYCLE_MANAGE), 403);
@@ -52,7 +50,7 @@ class Rollover extends Component
     public function updated(string $property): void
     {
         if ($property === 'from' || $property === 'to') {
-            $this->reset('openClass', 'exceptions', 'result');
+            $this->reset('openClass', 'exceptions');
         }
     }
 
@@ -67,10 +65,15 @@ class Rollover extends Component
         $create->handle($this->year($this->from), $this->year($this->to));
     }
 
-    public function run(RunRollover $rollover): void
+    public function run(StartBulkOperation $start): void
     {
         $this->resetErrorBag();
-        $this->result = $rollover->handle($this->year($this->from), $this->year($this->to), $this->effectiveOn, array_filter($this->exceptions));
+        $start->handle(BulkOperationType::Rollover, [
+            'from' => $this->year($this->from),
+            'to' => $this->year($this->to),
+            'effective_on' => $this->effectiveOn,
+            'exceptions' => array_filter($this->exceptions),
+        ]);
         $this->reset('exceptions', 'openClass');
     }
 
@@ -84,6 +87,7 @@ class Rollover extends Component
             ->get(['class_group_id'])->countBy('class_group_id');
 
         return view('livewire.tenant.classes.rollover', [
+            'operation' => BulkOperation::query()->where('type', BulkOperationType::Rollover)->latest('id')->first(),
             'years' => AcademicYear::query()->orderByDesc('year')->get(),
             'rows' => $rows,
             'counts' => $counts,

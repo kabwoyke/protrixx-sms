@@ -49,19 +49,19 @@ function menuKeys(User $user, Tenant $school): array
 
 describe('navigation follows the role', function (): void {
     it('gives the principal everything, including set-up until it is finished', function (): void {
-        expect(menuKeys($this->staff['Principal'], $this->school))->toBe(['home', 'onboarding', 'learners', 'admissions', 'classes', 'imports', 'privacy', 'members', 'staff', 'roles', 'settings', 'audit']);
+        expect(menuKeys($this->staff['Principal'], $this->school))->toBe(['home', 'onboarding', 'learners', 'admissions', 'classes', 'subjects', 'allocations', 'timetable', 'calendar', 'imports', 'privacy', 'members', 'staff', 'roles', 'settings', 'audit']);
 
         $this->school->forceFill(['onboarding_completed_at' => now()])->save();
-        expect(menuKeys($this->staff['Principal'], $this->school->fresh()))->toBe(['home', 'learners', 'admissions', 'classes', 'imports', 'privacy', 'members', 'staff', 'roles', 'settings', 'audit']);
+        expect(menuKeys($this->staff['Principal'], $this->school->fresh()))->toBe(['home', 'learners', 'admissions', 'classes', 'subjects', 'allocations', 'timetable', 'calendar', 'imports', 'privacy', 'members', 'staff', 'roles', 'settings', 'audit']);
     });
 
     it('shows each other role only what it may open', function (string $role, array $expected): void {
         expect(menuKeys($this->staff[$role], $this->school))->toBe($expected);
     })->with([
-        'class teacher' => ['Class Teacher', ['home', 'learners', 'classes']],
-        'bursar' => ['Bursar', ['home']],
-        'registrar' => ['Registrar', ['home', 'learners', 'admissions', 'classes', 'imports', 'members']],
-        'proprietor' => ['Proprietor', ['home', 'learners', 'classes', 'members', 'staff', 'roles', 'audit']],
+        'class teacher' => ['Class Teacher', ['home', 'learners', 'classes', 'timetable', 'calendar']],
+        'bursar' => ['Bursar', ['home', 'calendar']],
+        'registrar' => ['Registrar', ['home', 'learners', 'admissions', 'classes', 'calendar', 'imports', 'members']],
+        'proprietor' => ['Proprietor', ['home', 'learners', 'classes', 'calendar', 'members', 'staff', 'roles', 'audit']],
         'parent' => ['Parent / Guardian', ['home']],
     ]);
 

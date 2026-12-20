@@ -104,6 +104,8 @@
         @endif
     </section>
 
+    <livewire:tenant.learners.subject-choice :learner-id="$learner->id" :key="'subjects-'.$learner->id" />
+
     <livewire:tenant.learners.photo-consent :learner-id="$learner->id" :key="'consent-'.$learner->id" />
 
     <section class="space-y-3" aria-labelledby="docs-h">

@@ -36,4 +36,14 @@ Ideas and follow-ups that are out of the current phase. Nothing here is started.
 - Permission helper `resources/js/lib/permissions.ts` exists but no screen uses it yet; use it for UI gating when the first interactive module needs it.
 - `ProvisionSchoolRoles` cannot add a new ability to roles that already exist; build a reviewed "upgrade role templates" command before the first template change after launch.
 - Sidebar navigation for the staff shell if the header menu gets crowded (check with a real browser at tablet width).
-- Phase 2 import: staff import; queued imports with progress if a school needs more than 5,000 rows or the request time becomes a problem (imports currently run inside the request).
+- Phase 2 import: staff import; the dry run still runs inside the request (the commit and rollover now run in the background).
+
+## From Phase 3
+
+- Timetable auto-generator (stretch item, not built).
+- Separate school days for different level groups (one set of periods per term today).
+- Copy allocations and timetable from the previous year or term; today only periods can be copied.
+- Editing a period's times (today: remove it and add it again, which needs its lessons removed first).
+- A teacher's own timetable on screen (today: today's lessons on the home screen and the PDF).
+- Background-operation screens: notify when finished instead of relying on the person watching.
+

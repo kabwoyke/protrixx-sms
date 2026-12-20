@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $number
  * @property Carbon $starts_on
  * @property Carbon $ends_on
+ * @property-read AcademicYear $academicYear
  */
 #[UseFactory(TermFactory::class)]
 class Term extends Model

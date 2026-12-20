@@ -66,12 +66,12 @@ it('promotes, repeats, graduates and leaves alone in one run, and does nothing t
     $screen = Livewire::test(Rollover::class)
         ->assertSet('from', $this->old->id)->assertSet('to', $this->new->id)
         ->assertSee('Moves to Grade 2 East')->assertSee('Graduates')
-        ->call('run')->assertHasErrors('classes')
+        ->call('run')->assertSee('Some classes for the new year do not exist')
         ->call('createClasses')->assertHasNoErrors()
         ->call('toggle', $this->classOne->id)->assertSee($repeats->admission_no)
         ->set("exceptions.{$repeats->id}", 'repeat')->set("exceptions.{$stays->id}", 'skip')
         ->call('run')->assertHasNoErrors()
-        ->assertSet('result', ['promoted' => 1, 'repeated' => 1, 'graduated' => 1, 'skipped' => 1]);
+        ->assertSee('Promoted 1, repeating 1, graduated 1, not changed 1.');
 
     expect(placeOf($moves))->toBe('Grade 2 East')
         ->and(Enrolment::query()->where('learner_id', $moves->id)->where('status', 'active')->sole()->academic_year_id)->toBe($this->new->id)
@@ -79,7 +79,7 @@ it('promotes, repeats, graduates and leaves alone in one run, and does nothing t
         ->and($finishes->fresh()->status)->toBe('graduated')
         ->and(Enrolment::query()->where('learner_id', $stays->id)->where('status', 'active')->sole()->academic_year_id)->toBe($this->old->id);
 
-    $screen->set("exceptions.{$stays->id}", 'skip')->call('run')->assertSet('result', ['promoted' => 0, 'repeated' => 0, 'graduated' => 0, 'skipped' => 1]);
+    $screen->set("exceptions.{$stays->id}", 'skip')->call('run')->assertSee('Promoted 0, repeating 0, graduated 0, not changed 1.');
 });
 
 it('refuses to roll backwards and is closed without the ability', function (): void {

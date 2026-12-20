@@ -23,6 +23,10 @@ class Index extends Component
 
     public string $admissionNumberFormat = '{NNNN}';
 
+    public string $legacyMin = '0';
+
+    public string $legacyMax = '0';
+
     public bool $saved = false;
 
     public function mount(TenantSettings $settings): void
@@ -32,6 +36,8 @@ class Index extends Component
         $this->requireTwoFactor = $settings->bool(SettingCatalogue::REQUIRE_TWO_FACTOR_FOR_ADMINS);
         $this->defaultLocale = (string) $settings->get(SettingCatalogue::DEFAULT_LOCALE);
         $this->admissionNumberFormat = (string) $settings->get(SettingCatalogue::ADMISSION_NUMBER_FORMAT);
+        $this->legacyMin = (string) $settings->get(SettingCatalogue::LEGACY_SUBJECTS_MIN);
+        $this->legacyMax = (string) $settings->get(SettingCatalogue::LEGACY_SUBJECTS_MAX);
     }
 
     public function save(SetTenantSetting $set): void
@@ -44,6 +50,8 @@ class Index extends Component
             SettingCatalogue::REQUIRE_TWO_FACTOR_FOR_ADMINS => ['requireTwoFactor', $this->requireTwoFactor],
             SettingCatalogue::DEFAULT_LOCALE => ['defaultLocale', $this->defaultLocale],
             SettingCatalogue::ADMISSION_NUMBER_FORMAT => ['admissionNumberFormat', $this->admissionNumberFormat],
+            SettingCatalogue::LEGACY_SUBJECTS_MIN => ['legacyMin', $this->legacyMin],
+            SettingCatalogue::LEGACY_SUBJECTS_MAX => ['legacyMax', $this->legacyMax],
         ];
 
         foreach ($fields as $key => [$property, $value]) {

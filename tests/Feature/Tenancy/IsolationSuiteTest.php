@@ -16,6 +16,8 @@ use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Learners\Models\LearnerMedicalNote;
 use App\Domain\Platform\Models\SchoolMembership;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\School\Models\Term;
+use App\Domain\Timetable\Models\Room;
 use App\Models\User;
 use App\Support\Tenancy\BelongsToTenant;
 use App\Support\Tenancy\Exceptions\CrossTenantAccess;
@@ -221,7 +223,7 @@ describe('every route', function (): void {
             $learner = Learner::factory()->create();
             $document = LearnerDocument::factory()->create(['learner_id' => $learner->id, 'path' => 'tenants/iso/isolation.pdf']);
             Storage::disk('local')->put($document->path, 'isolation');
-            $this->recordIds = ['learner' => $learner->id, 'document' => $document->id, 'classGroup' => ClassGroup::factory()->create()->id, 'application' => AdmissionApplication::factory()->create()->id, 'membership' => SchoolMembership::query()->where('user_id', $this->parentA->id)->sole()->id, 'type' => 'csv', 'batch' => ImportBatch::factory()->create()->id];
+            $this->recordIds = ['learner' => $learner->id, 'document' => $document->id, 'classGroup' => ClassGroup::factory()->create()->id, 'application' => AdmissionApplication::factory()->create()->id, 'membership' => SchoolMembership::query()->where('user_id', $this->parentA->id)->sole()->id, 'type' => 'csv', 'batch' => ImportBatch::factory()->create()->id, 'term' => Term::factory()->create()->id, 'room' => Room::factory()->create()->id];
         });
         Tenancy::run($this->b->id, function (): void {
             SchoolMembership::factory()->create(['user_id' => $this->principalB->id]);

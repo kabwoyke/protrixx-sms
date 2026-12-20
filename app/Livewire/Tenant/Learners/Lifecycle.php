@@ -54,6 +54,7 @@ class Lifecycle extends Component
         $result = $apply->handle($case, [$this->learner()->id], $this->targetClassId ?: null, $this->effectiveOn, $this->note);
         $reason = array_values($result->skipped)[0] ?? null;
         $this->outcome = $reason === null ? __('ui.lifecycle.done', ['count' => $result->done]) : __('ui.lifecycle.skipped_title').' '.__('ui.lifecycle.skipped.'.$reason);
+        $this->dispatch('learner-moved');
         $this->reset('action', 'targetClassId', 'note');
         $this->resetErrorBag();
     }

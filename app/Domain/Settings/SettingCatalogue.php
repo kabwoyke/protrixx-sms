@@ -19,6 +19,14 @@ final class SettingCatalogue
 
     public const ADMISSION_NUMBER_FORMAT = 'learners.admission_number_format';
 
+    /** Form 3 and 4 subject choice limits. Zero means no limit. */
+    public const LEGACY_SUBJECTS_MIN = 'academics.legacy_subjects_min';
+
+    public const LEGACY_SUBJECTS_MAX = 'academics.legacy_subjects_max';
+
+    /** Days of the week with lessons, counting from Monday. */
+    public const TIMETABLE_DAYS = 'academics.timetable_days';
+
     /**
      * @return array<string, SettingDefinition>
      */
@@ -28,6 +36,9 @@ final class SettingCatalogue
             new SettingDefinition(self::REQUIRE_TWO_FACTOR_FOR_ADMINS, 'bool', false, ['boolean'], 'security'),
             new SettingDefinition(self::DEFAULT_LOCALE, 'string', 'en', ['string', Rule::in(array_keys((array) config('protrixx.locales')))], 'general'),
             new SettingDefinition(self::ADMISSION_NUMBER_FORMAT, 'string', '{NNNN}', ['string', 'max:40', 'regex:/^(?=.*\{N{1,8}\})(?:[A-Za-z0-9\-\/]|\{YYYY\}|\{N{1,8}\})+$/'], 'learners'),
+            new SettingDefinition(self::LEGACY_SUBJECTS_MIN, 'int', 0, ['integer', 'min:0', 'max:20'], 'academics'),
+            new SettingDefinition(self::LEGACY_SUBJECTS_MAX, 'int', 0, ['integer', 'min:0', 'max:20'], 'academics'),
+            new SettingDefinition(self::TIMETABLE_DAYS, 'int', 5, ['integer', 'min:1', 'max:7'], 'academics'),
         ];
 
         $byKey = [];
