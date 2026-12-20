@@ -4,7 +4,14 @@
             <h1 class="text-2xl font-bold">{{ $class->displayName() }}</h1>
             <p class="text-muted">{{ $class->academicYear->year }}</p>
         </div>
-        <a href="{{ route('classes.index') }}" wire:navigate class="inline-flex min-h-11 items-center px-3 font-semibold text-primary-700 underline">{{ __('ui.roster.back') }}</a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('classes.index') }}" wire:navigate class="inline-flex min-h-11 items-center px-3 font-semibold text-primary-700 underline">{{ __('ui.roster.back') }}</a>
+            @can('learners:manage')
+                @if ($roster->where('status', 'active')->isNotEmpty())
+                    <a href="{{ route('classes.id-cards', $class) }}" class="inline-flex min-h-11 items-center rounded-lg border border-edge px-4 font-semibold">{{ __('ui.learners.id_cards') }}</a>
+                @endif
+            @endcan
+        </div>
     </div>
 
     @if ($outcome !== [])

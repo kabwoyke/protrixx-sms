@@ -52,8 +52,10 @@ it('requires BelongsToTenant on every model whose table has tenant_id, and only 
 it('keeps raw SQL and scope-bypassing calls out of application code', function (): void {
     $forbidden = '/withoutGlobalScopes?\s*\(|withoutTenancy|DB::(table|raw|select|statement|unprepared|insert|update|delete|connection)\s*\(|->(whereRaw|orWhereRaw|selectRaw|orderByRaw|havingRaw|groupByRaw|fromRaw|joinRaw)\s*\(/';
 
-    // Reviewed places that may use them. Empty on purpose: add a path here only with a reviewer's sign-off.
-    $reviewed = [];
+    // Reviewed places that may use them: add a path here only with a reviewer's sign-off.
+    // EraseLearner sets the session variable that lets data-subject erasure past the append-only
+    // trigger on learner_status_history; its queries stay tenant-scoped Eloquent.
+    $reviewed = [str_replace('\\', '/', app_path('Domain/Privacy/Actions/EraseLearner.php'))];
 
     $offenders = [];
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path(), FilesystemIterator::SKIP_DOTS));

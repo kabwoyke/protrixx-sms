@@ -44,14 +44,14 @@ it('gives each school one member per role template, with the right role', functi
 
 it('uses only invented contact details', function (): void {
     foreach (User::query()->get() as $user) {
-        expect($user->phone)->toMatch('/^\+2547000000\d\d$/')->and($user->email)->toEndWith('.example.test');
+        expect($user->phone)->toMatch('/^\+2547000000\d\d$/')->and($user->email)->toEndWith('@gmail.com');
     }
 
     expect(User::query()->pluck('phone')->unique()->count())->toBe(User::query()->count())->and(User::query()->count())->toBe(36);
 });
 
 it('keeps people of one school out of the other', function (): void {
-    $primaryPrincipal = User::query()->where('email', 'principal@demo-primary.example.test')->firstOrFail();
+    $primaryPrincipal = User::query()->where('email', DemoSchoolsSeeder::email('demo-primary', 'principal'))->firstOrFail();
 
     expect(Tenancy::run(DemoSchoolsSeeder::tenantId('demo-secondary'), fn () => SchoolMembership::query()->where('user_id', $primaryPrincipal->id)->exists()))->toBeFalse();
 });
@@ -59,7 +59,7 @@ it('keeps people of one school out of the other', function (): void {
 it('lets every demo account sign in with the documented password', function (): void {
     foreach (['principal', 'bursar', 'class-teacher'] as $role) {
         Tenancy::run(DemoSchoolsSeeder::tenantId('demo-primary'), function () use ($role): void {
-            expect(app(AuthenticateUser::class)->handle("{$role}@demo-primary.example.test", DemoSchoolsSeeder::PASSWORD, '127.0.0.1'))->not->toBeNull();
+            expect(app(AuthenticateUser::class)->handle(DemoSchoolsSeeder::email('demo-primary', $role), DemoSchoolsSeeder::PASSWORD, '127.0.0.1'))->not->toBeNull();
         });
     }
 });
@@ -88,12 +88,12 @@ it('adds a console admin who still has to set up two-step verification', functio
 
 it('can be run again without changing or duplicating anything', function (): void {
     $before = [Tenant::query()->count(), User::query()->count(), PlatformAdmin::query()->count(), Tenancy::run(DemoSchoolsSeeder::tenantId('demo-primary'), fn () => [SchoolMembership::query()->count(), Role::query()->count(), AcademicYear::query()->count()])];
-    $hash = User::query()->where('email', 'principal@demo-primary.example.test')->value('password');
+    $hash = User::query()->where('email', DemoSchoolsSeeder::email('demo-primary', 'principal'))->value('password');
 
     $this->seed(DemoSchoolsSeeder::class);
 
     expect([Tenant::query()->count(), User::query()->count(), PlatformAdmin::query()->count(), Tenancy::run(DemoSchoolsSeeder::tenantId('demo-primary'), fn () => [SchoolMembership::query()->count(), Role::query()->count(), AcademicYear::query()->count()])])->toBe($before)
-        ->and(User::query()->where('email', 'principal@demo-primary.example.test')->value('password'))->toBe($hash);
+        ->and(User::query()->where('email', DemoSchoolsSeeder::email('demo-primary', 'principal'))->value('password'))->toBe($hash);
 });
 
 it('refuses to run outside local development and tests', function (string $environment): void {

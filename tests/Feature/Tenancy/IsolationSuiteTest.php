@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 /*
  * THE ISOLATION SUITE. It discovers every tenant-owned model, table and route, so a new one
@@ -216,6 +217,7 @@ describe('every route', function (): void {
             $this->roleA = Role::query()->where('template_key', 'bursar')->firstOrFail()->id;
 
             Storage::fake('local');
+            Pdf::fake();
             $learner = Learner::factory()->create();
             $document = LearnerDocument::factory()->create(['learner_id' => $learner->id, 'path' => 'tenants/iso/isolation.pdf']);
             Storage::disk('local')->put($document->path, 'isolation');

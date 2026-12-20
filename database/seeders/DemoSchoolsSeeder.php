@@ -20,17 +20,19 @@ use RuntimeException;
 /**
  * Two fake schools for development: demo-primary (finished set-up) and demo-secondary (set-up
  * still to do, so the nudge shows). Ids are fixed so bookmarks, tests and docs stay valid, and
- * running it again changes nothing. Everything is invented: Kenyan-style names, example.test
- * addresses and +2547000000xx phone numbers. Never real learner or staff data.
+ * running it again changes nothing. Everything is invented: Kenyan-style names and
+ * +2547000000xx phone numbers. Never real learner or staff data. Sign-in emails are @gmail.com by
+ * the owner's choice, to be easy to type; they may belong to real people, so local mail must stay
+ * on the log driver.
  *
  * Every demo account uses the password below. That is acceptable only because this refuses to run
  * anywhere but a local or testing environment.
  */
 class DemoSchoolsSeeder extends Seeder
 {
-    public const PASSWORD = 'demo-password-1';
+    public const PASSWORD = '123456';
 
-    public const PLATFORM_ADMIN_EMAIL = 'admin@protrixx.test';
+    public const PLATFORM_ADMIN_EMAIL = 'admin@gmail.com';
 
     private const FIRST_NAMES = ['Wanjiku', 'Otieno', 'Achieng', 'Kamau', 'Mwende', 'Kiprop', 'Atieno', 'Njeri', 'Barasa', 'Chebet', 'Mutiso', 'Wairimu', 'Odhiambo', 'Naliaka', 'Karanja', 'Akinyi', 'Maina', 'Jepkemoi', 'Kimani', 'Nyambura', 'Omondi', 'Wafula', 'Muthoni', 'Cheruiyot', 'Adhiambo', 'Mutua', 'Nekesa', 'Gathoni', 'Ouma', 'Kerubo', 'Mwangi', 'Anyango', 'Kipchumba', 'Wangari', 'Juma', 'Zawadi'];
 
@@ -88,7 +90,10 @@ class DemoSchoolsSeeder extends Seeder
 
     public static function email(string $slug, string $roleKey): string
     {
-        return str_replace('_', '-', $roleKey).'@'.$slug.'.example.test';
+        // principal@gmail.com at the first school, principal2@gmail.com at the second.
+        $index = (int) self::SCHOOLS[$slug]['index'];
+
+        return str_replace('_', '-', $roleKey).($index === 1 ? '' : $index).'@gmail.com';
     }
 
     public static function phone(string $slug, int $position): string
@@ -104,10 +109,12 @@ class DemoSchoolsSeeder extends Seeder
 
     private function platformAdmin(): void
     {
-        PlatformAdmin::query()->firstOrCreate(
-            ['email' => self::PLATFORM_ADMIN_EMAIL],
-            ['name' => 'Demo Console Admin', 'password' => self::PASSWORD],
-        );
+        $admin = PlatformAdmin::query()->firstOrNew(['email' => self::PLATFORM_ADMIN_EMAIL], ['name' => 'Demo Console Admin']);
+
+        if (! $admin->exists || ! Hash::check(self::PASSWORD, $admin->password)) {
+            $admin->password = self::PASSWORD;
+            $admin->save();
+        }
     }
 
     /**
@@ -124,7 +131,7 @@ class DemoSchoolsSeeder extends Seeder
             'levels' => $profile['levels'],
             'county' => $profile['county'],
             'sub_county' => $profile['sub_county'],
-            'contact_email' => 'office@'.$slug.'.example.test',
+            'contact_email' => self::email($slug, 'office'),
             'contact_phone' => '+254700000000',
             'onboarding_step' => $profile['onboarded'] ? 4 : 1,
             'onboarding_completed_at' => $profile['onboarded'] ? ($school->onboarding_completed_at ?? now()) : null,
@@ -165,7 +172,8 @@ class DemoSchoolsSeeder extends Seeder
             'phone_verified_at' => now(),
         ]);
 
-        if (! $user->exists) {
+        // Also on a re-run, so a database seeded with an older demo password picks up this one.
+        if (! $user->exists || ! Hash::check(self::PASSWORD, $user->password)) {
             $user->forceFill(['password' => Hash::make(self::PASSWORD)]);
         }
 

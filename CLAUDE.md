@@ -68,7 +68,7 @@ Tools exposed in this setup (Boost 2.11, checked 2026-12-18): `browser-logs`, `d
 
 ## 4. Current phase
 
-@docs/phases/phase-02-student-information-system.md
+@docs/phases/phase-03-academic-structure.md
 
 (Change this import only when a phase is approved, as in §3 step 7.)
 
@@ -80,8 +80,8 @@ Tools exposed in this setup (Boost 2.11, checked 2026-12-18): `browser-logs`, `d
 |---|---|---|
 | 0 | Foundations and discovery | **Approved** |
 | 1 | Platform core | **Approved** |
-| 2 | Student information system | **Current** |
-| 3 | Academic structure | Not started |
+| 2 | Student information system | **Approved** |
+| 3 | Academic structure | **Current** |
 | 4A | Assessment engine: CBC | Not started |
 | 4B | Assessment engine: 8-4-4 legacy | Not started |
 | 5 | Reports and analytics | Not started |
@@ -132,6 +132,7 @@ Run PHP and Artisan commands directly (no Sail or Docker). If a command above do
 | `report-cards-pdf` | Report cards, receipts, statements, ID cards, batch PDFs, analytics on reports |
 | `data-protection-kenya` | Consent, photos, health or discipline data, exports, retention, breach handling |
 | `sms-notifications` | SMS, email, in-app notices, SMS credits, automated notifications |
+| `learner-records` | Showing, exporting, printing, importing, moving or deleting learner data; new tables hanging off a learner |
 | `auth-rbac-audit` | New abilities, roles, audited actions, settings, feature flags, menu items, or anything a support session must not do |
 
 ---

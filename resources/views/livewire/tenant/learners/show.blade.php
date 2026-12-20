@@ -6,6 +6,9 @@
         </div>
         <div class="flex gap-2">
             <a href="{{ route('learners.index') }}" wire:navigate class="inline-flex min-h-11 items-center px-3 font-semibold text-primary-700 underline">{{ __('ui.learners.back') }}</a>
+            @if ($canManage && $learner->status === 'active')
+                <a href="{{ route('learners.id-card', $learner) }}" class="inline-flex min-h-11 items-center rounded-lg border border-edge px-4 font-semibold">{{ __('ui.learners.id_card') }}</a>
+            @endif
             @if ($canManage)
                 <a href="{{ route('learners.edit', $learner) }}" wire:navigate class="inline-flex min-h-11 items-center rounded-lg border border-edge px-4 font-semibold">{{ __('ui.learners.edit') }}</a>
             @endif

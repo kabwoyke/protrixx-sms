@@ -49,10 +49,10 @@ function menuKeys(User $user, Tenant $school): array
 
 describe('navigation follows the role', function (): void {
     it('gives the principal everything, including set-up until it is finished', function (): void {
-        expect(menuKeys($this->staff['Principal'], $this->school))->toBe(['home', 'onboarding', 'learners', 'admissions', 'classes', 'imports', 'members', 'staff', 'roles', 'settings', 'audit']);
+        expect(menuKeys($this->staff['Principal'], $this->school))->toBe(['home', 'onboarding', 'learners', 'admissions', 'classes', 'imports', 'privacy', 'members', 'staff', 'roles', 'settings', 'audit']);
 
         $this->school->forceFill(['onboarding_completed_at' => now()])->save();
-        expect(menuKeys($this->staff['Principal'], $this->school->fresh()))->toBe(['home', 'learners', 'admissions', 'classes', 'imports', 'members', 'staff', 'roles', 'settings', 'audit']);
+        expect(menuKeys($this->staff['Principal'], $this->school->fresh()))->toBe(['home', 'learners', 'admissions', 'classes', 'imports', 'privacy', 'members', 'staff', 'roles', 'settings', 'audit']);
     });
 
     it('shows each other role only what it may open', function (string $role, array $expected): void {

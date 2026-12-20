@@ -32,7 +32,7 @@ final class ExportLearners
         HeavyRequest::allow();
 
         $columns = $format === 'nemis' ? self::NEMIS_STUB : LearnerColumns::ALL;
-        $learners = $this->visible->query()->where('status', 'active')->with(['guardianLinks.guardian'])->orderBy('admission_no')->get();
+        $learners = $this->visible->query()->where('status', 'active')->whereNull('processing_restricted_at')->with(['guardianLinks.guardian'])->orderBy('admission_no')->get();
 
         $classes = [];
         foreach (Enrolment::query()->with(['classGroup.level', 'classGroup.stream', 'classGroup.academicYear'])->where('status', 'active')->get()

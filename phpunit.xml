@@ -10,6 +10,7 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <directory>tests/Search</directory>
         </testsuite>
         <testsuite name="Arch">
             <directory>tests/Arch</directory>

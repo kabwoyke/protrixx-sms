@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Laravel\Scout\Attributes\SearchUsingFullText;
+use Laravel\Scout\Attributes\SearchUsingPrefix;
+use Laravel\Scout\Searchable;
 
 /**
  * @property string $id
@@ -35,6 +38,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $admitted_on
  * @property string $status
  * @property string|null $photo_path
+ * @property Carbon|null $processing_restricted_at
  */
 #[UseFactory(LearnerFactory::class)]
 class Learner extends Model
@@ -46,6 +50,7 @@ class Learner extends Model
     use HasFactory;
 
     use HasUlids;
+    use Searchable;
     use SoftDeletes;
 
     /**
@@ -69,7 +74,20 @@ class Learner extends Model
      */
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date', 'admitted_on' => 'date', 'special_needs' => 'array'];
+        return ['processing_restricted_at' => 'datetime', 'date_of_birth' => 'date', 'admitted_on' => 'date', 'special_needs' => 'array'];
+    }
+
+    /**
+     * What search looks at. The database driver reads the columns themselves, so nothing is copied
+     * into an index and the school scope applies to every search.
+     *
+     * @return array<string, mixed>
+     */
+    #[SearchUsingPrefix(['admission_no', 'upi', 'knec_assessment_no', 'first_name', 'middle_name', 'last_name', 'short_name', 'sort_name'])]
+    #[SearchUsingFullText(['full_name'])]
+    public function toSearchableArray(): array
+    {
+        return array_fill_keys(['admission_no', 'upi', 'knec_assessment_no', 'first_name', 'middle_name', 'last_name', 'short_name', 'sort_name', 'full_name'], null);
     }
 
     public function fullName(): string

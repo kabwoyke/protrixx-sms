@@ -18,6 +18,7 @@ use App\Domain\Learners\Models\Learner;
 use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Learners\Models\LearnerGuardian;
 use App\Domain\Learners\Models\LearnerMedicalNote;
+use App\Domain\Privacy\Models\DataSubjectRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -75,6 +76,7 @@ final class RollbackImport
             || Consent::query()->whereIn('learner_id', $ids)->exists()
             || LearnerDocument::query()->whereIn('learner_id', $ids)->exists()
             || LearnerMedicalNote::query()->whereIn('learner_id', $ids)->exists()
+            || DataSubjectRequest::query()->whereIn('learner_id', $ids)->exists()
             || AdmissionApplication::query()->whereIn('learner_id', $ids)->exists()
             || LearnerGuardian::query()->whereIn('learner_id', $ids)->whereColumn('updated_at', '>', 'created_at')->exists()
             // More links than linked learners means someone added a second guardian.

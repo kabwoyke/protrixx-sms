@@ -23,14 +23,25 @@ final class VisibleLearners
     public function query(): Builder
     {
         $query = Learner::query();
+        $this->constrain($query);
 
+        return $query;
+    }
+
+    /**
+     * Narrows a learner query someone else started (search) to the same learners.
+     *
+     * @param  Builder<Learner>  $query
+     */
+    public function constrain(Builder $query): void
+    {
         if ($this->seesAll()) {
-            return $query;
+            return;
         }
 
         $classIds = $this->ownClasses()->pluck('id');
 
-        return $query->whereHas('enrolments', fn ($e) => $e->where('status', 'active')->whereIn('class_group_id', $classIds));
+        $query->whereHas('enrolments', fn ($e) => $e->where('status', 'active')->whereIn('class_group_id', $classIds));
     }
 
     /** @return Builder<ClassGroup> */

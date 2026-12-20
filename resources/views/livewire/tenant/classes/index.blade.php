@@ -2,6 +2,9 @@
     <div class="space-y-1">
         <h1 class="text-2xl font-bold">{{ __('ui.classes.title') }}</h1>
         <p class="text-muted">{{ __('ui.classes.intro') }}</p>
+        @can('lifecycle:manage')
+            <a href="{{ route('classes.rollover') }}" wire:navigate class="inline-flex min-h-11 items-center font-semibold text-primary-700 underline">{{ __('ui.rollover.title') }}</a>
+        @endcan
     </div>
 
     @if ($years->isEmpty())
