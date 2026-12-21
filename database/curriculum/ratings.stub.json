@@ -1,0 +1,85 @@
+{
+  "version": "stub-1",
+  "source": "STUB: not real curriculum content (see docs/OPEN-QUESTIONS.md)",
+  "stub": true,
+  "scale": [
+    {
+      "code": "EE",
+      "name": {
+        "en": "Exceeding expectation",
+        "sw": "Anazidi matarajio"
+      }
+    },
+    {
+      "code": "ME",
+      "name": {
+        "en": "Meeting expectation",
+        "sw": "Anatimiza matarajio"
+      }
+    },
+    {
+      "code": "AE",
+      "name": {
+        "en": "Approaching expectation",
+        "sw": "Anakaribia matarajio"
+      }
+    },
+    {
+      "code": "BE",
+      "name": {
+        "en": "Below expectation",
+        "sw": "Chini ya matarajio"
+      }
+    }
+  ],
+  "items": [
+    {
+      "code": "stub-competency-a",
+      "area": "competency",
+      "name": {
+        "en": "STUB competency A",
+        "sw": "STUB umahiri A"
+      }
+    },
+    {
+      "code": "stub-competency-b",
+      "area": "competency",
+      "name": {
+        "en": "STUB competency B",
+        "sw": "STUB umahiri B"
+      }
+    },
+    {
+      "code": "stub-value-a",
+      "area": "value",
+      "name": {
+        "en": "STUB value A",
+        "sw": "STUB thamani A"
+      }
+    },
+    {
+      "code": "stub-value-b",
+      "area": "value",
+      "name": {
+        "en": "STUB value B",
+        "sw": "STUB thamani B"
+      }
+    },
+    {
+      "code": "stub-pci-a",
+      "area": "pci",
+      "name": {
+        "en": "STUB contemporary issue A",
+        "sw": "STUB suala mtambuka A"
+      }
+    },
+    {
+      "code": "stub-pci-b",
+      "area": "pci",
+      "name": {
+        "en": "STUB contemporary issue B",
+        "sw": "STUB suala mtambuka B"
+      }
+    }
+  ]
+}

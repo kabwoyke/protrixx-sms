@@ -66,6 +66,10 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php vendor/bin/pest"
         ],
+        "test:mutation": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/mutation.php"
+        ],
         "test:browser": [
             "@php vendor/bin/pest tests/Browser"
         ],

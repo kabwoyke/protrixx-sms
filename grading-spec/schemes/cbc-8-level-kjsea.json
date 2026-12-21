@@ -1,0 +1,103 @@
+{
+  "id": "cbc-8-level-kjsea",
+  "version": 1,
+  "name": "CBC eight levels (KJSEA)",
+  "status": "draft",
+  "source": ".ai/skills/cbc-assessment (project notes). No KNEC circular supplied.",
+  "verify": [
+    "All percentage bands and points",
+    "Weighting 60/20/20",
+    "SBA is Grades 7 and 8, each year equal, from all marked school assessments",
+    "KPSEA counts as the mean of its subject scores",
+    "BE2 starts at 0 (the notes say 1-10)",
+    "Rounding half up to whole marks"
+  ],
+  "scale": {
+    "type": "marks",
+    "min": "0",
+    "max": "100"
+  },
+  "rounding": {
+    "mode": "half_up",
+    "decimals": 0
+  },
+  "bands": [
+    {
+      "code": "EE1",
+      "label": "Exceeding Expectation 1",
+      "min": "90",
+      "max": "100",
+      "points": "8"
+    },
+    {
+      "code": "EE2",
+      "label": "Exceeding Expectation 2",
+      "min": "75",
+      "max": "89",
+      "points": "7"
+    },
+    {
+      "code": "ME1",
+      "label": "Meeting Expectation 1",
+      "min": "58",
+      "max": "74",
+      "points": "6"
+    },
+    {
+      "code": "ME2",
+      "label": "Meeting Expectation 2",
+      "min": "41",
+      "max": "57",
+      "points": "5"
+    },
+    {
+      "code": "AE1",
+      "label": "Approaching Expectation 1",
+      "min": "31",
+      "max": "40",
+      "points": "4"
+    },
+    {
+      "code": "AE2",
+      "label": "Approaching Expectation 2",
+      "min": "21",
+      "max": "30",
+      "points": "3"
+    },
+    {
+      "code": "BE1",
+      "label": "Below Expectation 1",
+      "min": "11",
+      "max": "20",
+      "points": "2"
+    },
+    {
+      "code": "BE2",
+      "label": "Below Expectation 2",
+      "min": "0",
+      "max": "10",
+      "points": "1"
+    }
+  ],
+  "aggregation": {
+    "type": "none"
+  },
+  "inputs": {
+    "sba_levels": ["grade_7", "grade_8"],
+    "kpsea": "mean_of_subjects"
+  },
+  "weighting": [
+    {
+      "component": "kjsea",
+      "percent": "60"
+    },
+    {
+      "component": "sba",
+      "percent": "20"
+    },
+    {
+      "component": "kpsea",
+      "percent": "20"
+    }
+  ]
+}

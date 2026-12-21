@@ -1,0 +1,295 @@
+{
+  "description": "Every band edge of the kcse-12-point placeholder template.",
+  "kind": "evaluate",
+  "schemeFile": "kcse-12-point.json",
+  "cases": [
+    {
+      "name": "A min 80",
+      "input": {
+        "score": "80"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "A",
+        "points": "12",
+        "rounded": "80"
+      }
+    },
+    {
+      "name": "A max 100",
+      "input": {
+        "score": "100"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "A",
+        "points": "12",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "A- min 75",
+      "input": {
+        "score": "75"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "A-",
+        "points": "11",
+        "rounded": "75"
+      }
+    },
+    {
+      "name": "A- max 79",
+      "input": {
+        "score": "79"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "A-",
+        "points": "11",
+        "rounded": "79"
+      }
+    },
+    {
+      "name": "B+ min 70",
+      "input": {
+        "score": "70"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B+",
+        "points": "10",
+        "rounded": "70"
+      }
+    },
+    {
+      "name": "B+ max 74",
+      "input": {
+        "score": "74"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B+",
+        "points": "10",
+        "rounded": "74"
+      }
+    },
+    {
+      "name": "B min 65",
+      "input": {
+        "score": "65"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B",
+        "points": "9",
+        "rounded": "65"
+      }
+    },
+    {
+      "name": "B max 69",
+      "input": {
+        "score": "69"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B",
+        "points": "9",
+        "rounded": "69"
+      }
+    },
+    {
+      "name": "B- min 60",
+      "input": {
+        "score": "60"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B-",
+        "points": "8",
+        "rounded": "60"
+      }
+    },
+    {
+      "name": "B- max 64",
+      "input": {
+        "score": "64"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B-",
+        "points": "8",
+        "rounded": "64"
+      }
+    },
+    {
+      "name": "C+ min 55",
+      "input": {
+        "score": "55"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C+",
+        "points": "7",
+        "rounded": "55"
+      }
+    },
+    {
+      "name": "C+ max 59",
+      "input": {
+        "score": "59"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C+",
+        "points": "7",
+        "rounded": "59"
+      }
+    },
+    {
+      "name": "C min 50",
+      "input": {
+        "score": "50"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C",
+        "points": "6",
+        "rounded": "50"
+      }
+    },
+    {
+      "name": "C max 54",
+      "input": {
+        "score": "54"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C",
+        "points": "6",
+        "rounded": "54"
+      }
+    },
+    {
+      "name": "C- min 45",
+      "input": {
+        "score": "45"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C-",
+        "points": "5",
+        "rounded": "45"
+      }
+    },
+    {
+      "name": "C- max 49",
+      "input": {
+        "score": "49"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C-",
+        "points": "5",
+        "rounded": "49"
+      }
+    },
+    {
+      "name": "D+ min 40",
+      "input": {
+        "score": "40"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D+",
+        "points": "4",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "D+ max 44",
+      "input": {
+        "score": "44"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D+",
+        "points": "4",
+        "rounded": "44"
+      }
+    },
+    {
+      "name": "D min 35",
+      "input": {
+        "score": "35"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D",
+        "points": "3",
+        "rounded": "35"
+      }
+    },
+    {
+      "name": "D max 39",
+      "input": {
+        "score": "39"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D",
+        "points": "3",
+        "rounded": "39"
+      }
+    },
+    {
+      "name": "D- min 30",
+      "input": {
+        "score": "30"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D-",
+        "points": "2",
+        "rounded": "30"
+      }
+    },
+    {
+      "name": "D- max 34",
+      "input": {
+        "score": "34"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D-",
+        "points": "2",
+        "rounded": "34"
+      }
+    },
+    {
+      "name": "E min 0",
+      "input": {
+        "score": "0"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "E",
+        "points": "1",
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "E max 29",
+      "input": {
+        "score": "29"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "E",
+        "points": "1",
+        "rounded": "29"
+      }
+    }
+  ]
+}

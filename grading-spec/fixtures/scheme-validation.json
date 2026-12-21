@@ -1,147 +1,1246 @@
 {
-    "description": "Scheme invariants on SYNTHETIC schemes (test data only). `base` is valid; each case replaces top-level keys with `overrides` and lists the exact error codes expected (sorted).",
-    "kind": "validate",
-    "base": {
-        "id": "synthetic-validation",
-        "version": 1,
-        "name": "Synthetic validation scheme (test only)",
-        "status": "test",
-        "synthetic": true,
-        "scale": { "type": "marks", "min": "0", "max": "100" },
-        "rounding": { "mode": "half_up", "decimals": 0 },
-        "bands": [
-            { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-            { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-            { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-        ]
+  "description": "Scheme invariants on SYNTHETIC schemes (test data only). `base` is valid; each case replaces top-level keys with `overrides` and lists the exact error codes expected (sorted).",
+  "kind": "validate",
+  "base": {
+    "id": "synthetic-validation",
+    "version": 1,
+    "name": "Synthetic validation scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
     },
-    "cases": [
-        { "name": "a correct scheme has no errors", "overrides": {}, "expectedErrors": [] },
-        {
-            "name": "bands may be listed in any order",
-            "overrides": { "bands": [
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" },
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" }
-            ] },
-            "expectedErrors": []
-        },
-        {
-            "name": "a gap between two bands",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "41", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-            ] },
-            "expectedErrors": ["bands_gap"]
-        },
-        {
-            "name": "two bands share a value",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "40", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-            ] },
-            "expectedErrors": ["bands_overlap"]
-        },
-        {
-            "name": "bands stop short of the top of the scale",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "99", "points": "3" }
-            ] },
-            "expectedErrors": ["scale_not_covered"]
-        },
-        {
-            "name": "bands start above the bottom of the scale",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "5", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-            ] },
-            "expectedErrors": ["scale_not_covered"]
-        },
-        {
-            "name": "a band reaches beyond the scale",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "120", "points": "3" }
-            ] },
-            "expectedErrors": ["bands_outside_scale"]
-        },
-        {
-            "name": "points fall as marks rise",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "3" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "1" }
-            ] },
-            "expectedErrors": ["points_not_monotonic"]
-        },
-        {
-            "name": "equal points in neighbouring bands are allowed",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "1" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "2" }
-            ] },
-            "expectedErrors": []
-        },
-        {
-            "name": "two bands with the same code",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "LOW", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-            ] },
-            "expectedErrors": ["duplicate_band_code"]
-        },
-        {
-            "name": "a band whose minimum is above its maximum",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "69", "max": "40", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-            ] },
-            "expectedErrors": ["invalid_band"]
-        },
-        {
-            "name": "a band bound with more decimals than the rounding allows",
-            "overrides": { "bands": [
-                { "code": "LOW", "label": "Low", "min": "0", "max": "39.5", "points": "1" },
-                { "code": "MID", "label": "Middle", "min": "40", "max": "69", "points": "2" },
-                { "code": "HIGH", "label": "High", "min": "70", "max": "100", "points": "3" }
-            ] },
-            "expectedErrors": ["bound_precision"]
-        },
-        {
-            "name": "with one decimal, adjacent bands step by 0.1",
-            "overrides": {
-                "rounding": { "mode": "half_up", "decimals": 1 },
-                "bands": [
-                    { "code": "LOW", "label": "Low", "min": "0", "max": "49.9", "points": "1" },
-                    { "code": "HIGH", "label": "High", "min": "50", "max": "100", "points": "2" }
-                ]
-            },
-            "expectedErrors": []
-        },
-        {
-            "name": "with one decimal, a whole-number step leaves a gap",
-            "overrides": {
-                "rounding": { "mode": "half_up", "decimals": 1 },
-                "bands": [
-                    { "code": "LOW", "label": "Low", "min": "0", "max": "49", "points": "1" },
-                    { "code": "HIGH", "label": "High", "min": "50", "max": "100", "points": "2" }
-                ]
-            },
-            "expectedErrors": ["bands_gap"]
-        },
-        { "name": "no bands at all", "overrides": { "bands": [] }, "expectedErrors": ["invalid_structure"] },
-        { "name": "an unknown rounding mode", "overrides": { "rounding": { "mode": "banker", "decimals": 0 } }, "expectedErrors": ["invalid_structure"] },
-        { "name": "decimals outside the allowed range", "overrides": { "rounding": { "mode": "half_up", "decimals": 4 } }, "expectedErrors": ["invalid_structure"] },
-        { "name": "a scale whose minimum is above its maximum", "overrides": { "scale": { "type": "marks", "min": "100", "max": "0" } }, "expectedErrors": ["invalid_structure"] },
-        { "name": "a band bound that is a number, not a decimal string", "overrides": { "bands": [ { "code": "ALL", "label": "All", "min": 0, "max": "100", "points": "1" } ] }, "expectedErrors": ["invalid_structure"] }
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "Low",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "Middle",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "High",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
     ]
+  },
+  "cases": [
+    {
+      "name": "a correct scheme has no errors",
+      "overrides": {},
+      "expectedErrors": []
+    },
+    {
+      "name": "bands may be listed in any order",
+      "overrides": {
+        "bands": [
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          },
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "a gap between two bands",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "41",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "bands_gap"
+      ]
+    },
+    {
+      "name": "two bands share a value",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "40",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "bands_overlap"
+      ]
+    },
+    {
+      "name": "bands stop short of the top of the scale",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "99",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "scale_not_covered"
+      ]
+    },
+    {
+      "name": "bands start above the bottom of the scale",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "5",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "scale_not_covered"
+      ]
+    },
+    {
+      "name": "a band reaches beyond the scale",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "120",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "bands_outside_scale"
+      ]
+    },
+    {
+      "name": "points fall as marks rise",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "3"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "points_not_monotonic"
+      ]
+    },
+    {
+      "name": "equal points in neighbouring bands are allowed",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "1"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "two bands with the same code",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "LOW",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "duplicate_band_code"
+      ]
+    },
+    {
+      "name": "a band whose minimum is above its maximum",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "69",
+            "max": "40",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_band"
+      ]
+    },
+    {
+      "name": "a band bound with more decimals than the rounding allows",
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39.5",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "bound_precision"
+      ]
+    },
+    {
+      "name": "with one decimal, adjacent bands step by 0.1",
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": 1
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "49.9",
+            "points": "1"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "50",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "with one decimal, a whole-number step leaves a gap",
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": 1
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "49",
+            "points": "1"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "50",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "bands_gap"
+      ]
+    },
+    {
+      "name": "no bands at all",
+      "overrides": {
+        "bands": []
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "an unknown rounding mode",
+      "overrides": {
+        "rounding": {
+          "mode": "banker",
+          "decimals": 0
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "decimals outside the allowed range",
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": 4
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a scale whose minimum is above its maximum",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "100",
+          "max": "0"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a band bound that is a number, not a decimal string",
+      "overrides": {
+        "bands": [
+          {
+            "code": "ALL",
+            "label": "All",
+            "min": 0,
+            "max": "100",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "weights that add to exactly 100",
+      "overrides": {
+        "weighting": [
+          {
+            "component": "a",
+            "percent": "33.5"
+          },
+          {
+            "component": "b",
+            "percent": "66.5"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "weights short of 100",
+      "overrides": {
+        "weighting": [
+          {
+            "component": "a",
+            "percent": "60"
+          },
+          {
+            "component": "b",
+            "percent": "39.999999"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "weighting_sum"
+      ]
+    },
+    {
+      "name": "weights over 100",
+      "overrides": {
+        "weighting": [
+          {
+            "component": "a",
+            "percent": "60"
+          },
+          {
+            "component": "b",
+            "percent": "41"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "weighting_sum"
+      ]
+    },
+    {
+      "name": "a component named twice",
+      "overrides": {
+        "weighting": [
+          {
+            "component": "a",
+            "percent": "50"
+          },
+          {
+            "component": "a",
+            "percent": "50"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "duplicate_component"
+      ]
+    },
+    {
+      "name": "a zero weight",
+      "overrides": {
+        "weighting": [
+          {
+            "component": "a",
+            "percent": "100"
+          },
+          {
+            "component": "b",
+            "percent": "0"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "an empty weighting list",
+      "overrides": {
+        "weighting": []
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "an unknown aggregation",
+      "overrides": {
+        "aggregation": {
+          "type": "median"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "best_n without n",
+      "overrides": {
+        "aggregation": {
+          "type": "best_n"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "best_n with n of zero",
+      "overrides": {
+        "aggregation": {
+          "type": "best_n",
+          "n": 0
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a wide scale cannot be combined",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "2000"
+        },
+        "aggregation": {
+          "type": "mean"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a wide scale with a gap is still a structure problem first",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "2000"
+        },
+        "weighting": [
+          {
+            "component": "a",
+            "percent": "100"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a band may be a single mark",
+      "overrides": {
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "0",
+            "points": "1"
+          },
+          {
+            "code": "B",
+            "label": "L",
+            "min": "1",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "a scale may be a single mark",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "5",
+          "max": "5"
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "5",
+            "max": "5",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "a wide scale is fine when nothing is combined",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "2000"
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "2000",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "a wide scale is fine with aggregation none",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "2000"
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "2000",
+            "points": "1"
+          }
+        ],
+        "aggregation": {
+          "type": "none"
+        }
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "the widest scale that can be combined",
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "1000"
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "1000",
+            "points": "1"
+          }
+        ],
+        "aggregation": {
+          "type": "mean"
+        }
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "best_n with n of one",
+      "overrides": {
+        "aggregation": {
+          "type": "best_n",
+          "n": 1
+        }
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "three decimals are allowed",
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": 3
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "39.999",
+            "points": "1"
+          },
+          {
+            "code": "B",
+            "label": "L",
+            "min": "40",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "four decimals are not",
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": 4
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "negative decimals are not",
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": -1
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a scale that is not marks",
+      "overrides": {
+        "scale": {
+          "type": "levels",
+          "min": "0",
+          "max": "100"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a scale that is not an object",
+      "overrides": {
+        "scale": "x"
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "rounding that is not an object",
+      "overrides": {
+        "rounding": "x"
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "bands that are not a list",
+      "overrides": {
+        "bands": "x"
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "an empty band code",
+      "overrides": {
+        "bands": [
+          {
+            "code": "",
+            "label": "L",
+            "min": "0",
+            "max": "100",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "an empty band label",
+      "overrides": {
+        "bands": [
+          {
+            "code": "A",
+            "label": "",
+            "min": "0",
+            "max": "100",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a band code that is not text",
+      "overrides": {
+        "bands": [
+          {
+            "code": 5,
+            "label": "L",
+            "min": "0",
+            "max": "100",
+            "points": "1"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "errors come back sorted, whatever order they were found in",
+      "overrides": {
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "39",
+            "points": "2"
+          },
+          {
+            "code": "B",
+            "label": "L",
+            "min": "40",
+            "max": "69",
+            "points": "1"
+          },
+          {
+            "code": "C",
+            "label": "L",
+            "min": "71",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "bands_gap",
+        "points_not_monotonic"
+      ]
+    },
+    {
+      "name": "a mean grade rule over consecutive points",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "a mean grade rule with no compulsory subject",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [],
+          "others": 3,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": []
+    },
+    {
+      "name": "a mean grade rule that takes nothing",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [],
+          "others": 0,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a mean grade rule with an unknown subject role",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "latin"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a mean grade slot with no role",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": []
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a mean grade rule with a negative count",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": -1,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a mean grade rule asking for more than twenty others",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": 21,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "a mean grade rule with an unknown rounding",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "nearest"
+        }
+      },
+      "expectedErrors": [
+        "invalid_structure"
+      ]
+    },
+    {
+      "name": "the same role in two compulsory slots",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "english"
+              ]
+            },
+            {
+              "any_of": [
+                "kiswahili",
+                "english"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        }
+      },
+      "expectedErrors": [
+        "duplicate_role"
+      ]
+    },
+    {
+      "name": "mean grade points with a hole",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "4"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "mean_grade_points"
+      ]
+    },
+    {
+      "name": "mean grade points that are not whole",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "1.5"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "2.5"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "mean_grade_points"
+      ]
+    },
+    {
+      "name": "mean grade points shared by two bands",
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            }
+          ],
+          "others": 1,
+          "rounding": "half_up"
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "69",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "High",
+            "min": "70",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      },
+      "expectedErrors": [
+        "mean_grade_points"
+      ]
+    }
+  ]
 }

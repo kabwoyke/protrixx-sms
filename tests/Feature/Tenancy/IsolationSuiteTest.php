@@ -5,9 +5,12 @@ declare(strict_types=1);
 use App\Domain\Access\Actions\ProvisionSchoolRoles;
 use App\Domain\Access\Models\Role;
 use App\Domain\Admissions\Models\AdmissionApplication;
+use App\Domain\Assessment\Models\Assessment;
+use App\Domain\Assessment\Models\Exam;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Classes\Models\ClassGroup;
+use App\Domain\Classes\Models\Level;
 use App\Domain\Identity\Models\PersonalAccessToken;
 use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Learners\Models\AdmissionCounter;
@@ -16,6 +19,8 @@ use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Learners\Models\LearnerMedicalNote;
 use App\Domain\Platform\Models\SchoolMembership;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Reports\Models\Report;
+use App\Domain\Reports\Models\ReportRun;
 use App\Domain\School\Models\Term;
 use App\Domain\Timetable\Models\Room;
 use App\Models\User;
@@ -223,7 +228,7 @@ describe('every route', function (): void {
             $learner = Learner::factory()->create();
             $document = LearnerDocument::factory()->create(['learner_id' => $learner->id, 'path' => 'tenants/iso/isolation.pdf']);
             Storage::disk('local')->put($document->path, 'isolation');
-            $this->recordIds = ['learner' => $learner->id, 'document' => $document->id, 'classGroup' => ClassGroup::factory()->create()->id, 'application' => AdmissionApplication::factory()->create()->id, 'membership' => SchoolMembership::query()->where('user_id', $this->parentA->id)->sole()->id, 'type' => 'csv', 'batch' => ImportBatch::factory()->create()->id, 'term' => Term::factory()->create()->id, 'room' => Room::factory()->create()->id];
+            $this->recordIds = ['learner' => $learner->id, 'document' => $document->id, 'classGroup' => ClassGroup::factory()->create()->id, 'application' => AdmissionApplication::factory()->create()->id, 'membership' => SchoolMembership::query()->where('user_id', $this->parentA->id)->sole()->id, 'type' => 'csv', 'batch' => ImportBatch::factory()->create()->id, 'term' => Term::factory()->create()->id, 'room' => Room::factory()->create()->id, 'assessment' => Assessment::factory()->create()->id, 'exam' => Exam::factory()->create()->id, 'level' => Level::factory()->create()->id, 'reportRun' => ReportRun::factory()->create()->id, 'report' => Report::factory()->create()->id];
         });
         Tenancy::run($this->b->id, function (): void {
             SchoolMembership::factory()->create(['user_id' => $this->principalB->id]);
@@ -437,6 +442,7 @@ function isolationCall(object $test, LaravelRoute $route, ?string $slug, string 
         $value = match ($parameter) {
             'role' => $roleId,
             'token' => 'not-a-real-token',
+            'kind' => 'transcript',
             'school' => $slug,
             'tenant' => 'not-a-real-school',
             default => $test->recordIds[$parameter] ?? throw new LogicException("Route {$route->uri()} has a {{$parameter}} parameter the isolation suite does not know how to fill: add it to isolationCall()."),

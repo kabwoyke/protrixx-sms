@@ -1,0 +1,55 @@
+{
+  "description": "A scheme with no mean grade rule (SYNTHETIC). PHP only.",
+  "kind": "mean_grade",
+  "scheme": {
+    "id": "synthetic-papers",
+    "version": 1,
+    "name": "Synthetic paper scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "LOW",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "MID",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "HIGH",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a scheme without a rule",
+      "input": {
+        "subjects": []
+      },
+      "expected": {
+        "status": "error",
+        "code": "no_mean_grade"
+      }
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "description": "A mark out of N, turned into the scale and rounded once from the exact ratio. SYNTHETIC scheme (test data only).",
+  "kind": "out_of",
+  "scheme": {
+    "id": "synthetic-combine",
+    "version": 1,
+    "name": "Synthetic combining scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "Low",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "Middle",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "High",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
+    ],
+    "aggregation": {
+      "type": "mean"
+    },
+    "weighting": [
+      {
+        "component": "exam",
+        "percent": "60"
+      },
+      {
+        "component": "course",
+        "percent": "20"
+      },
+      {
+        "component": "earlier",
+        "percent": "20"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "full marks",
+      "input": {
+        "score": "30",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "zero",
+      "input": {
+        "score": "0",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "two thirds rounds up",
+      "input": {
+        "score": "20",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "67"
+      }
+    },
+    {
+      "name": "exactly on a half",
+      "input": {
+        "score": "79",
+        "outOf": 200
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "just under a half",
+      "input": {
+        "score": "78.999999",
+        "outOf": 200
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "39"
+      }
+    },
+    {
+      "name": "the largest total",
+      "input": {
+        "score": "1000",
+        "outOf": 1000
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "absent",
+      "input": {
+        "score": null,
+        "outOf": 30
+      },
+      "expected": {
+        "status": "absent"
+      }
+    },
+    {
+      "name": "more than the total",
+      "input": {
+        "score": "31",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    },
+    {
+      "name": "a number is not a mark",
+      "input": {
+        "score": 12,
+        "outOf": 30
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_score"
+      }
+    },
+    {
+      "name": "no total",
+      "input": {
+        "score": "1",
+        "outOf": 0
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a total above a thousand",
+      "input": {
+        "score": "1",
+        "outOf": 1001
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a total that is not whole",
+      "input": {
+        "score": "1",
+        "outOf": 2.5
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a total given as text",
+      "input": {
+        "score": "1",
+        "outOf": "30"
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a scale that does not start at zero",
+      "input": {
+        "score": "15",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "55"
+      },
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "10",
+          "max": "100"
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "10",
+            "max": "39",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "Middle",
+            "min": "40",
+            "max": "100",
+            "points": "2"
+          }
+        ],
+        "weighting": null
+      }
+    },
+    {
+      "name": "a scale too wide to divide",
+      "input": {
+        "score": "1",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_scheme"
+      },
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "2000"
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "A",
+            "min": "0",
+            "max": "2000",
+            "points": "1"
+          }
+        ],
+        "weighting": null,
+        "aggregation": {
+          "type": "none"
+        }
+      }
+    },
+    {
+      "name": "an invalid scheme refuses",
+      "input": {
+        "score": "1",
+        "outOf": 30
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_scheme"
+      },
+      "overrides": {
+        "bands": [
+          {
+            "code": "A",
+            "label": "A",
+            "min": "0",
+            "max": "5",
+            "points": "1"
+          }
+        ]
+      }
+    }
+  ]
+}

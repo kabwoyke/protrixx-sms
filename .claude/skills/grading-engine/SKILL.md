@@ -19,7 +19,7 @@ description: How the grading engine works and how to change it. Use when adding 
 1. Edit or add the scheme JSON and bump its version. Never mutate a published version.
 2. Add golden fixtures first, including boundary values (band edges), rounding edges, absent values and weighting sums.
 3. Make the PHP evaluator pass (`composer test`), then the TS evaluator (`npm run test`). Both read the same fixtures. If they disagree, the PHP result is right and the TS evaluator is fixed.
-4. Run Infection on the PHP evaluator and keep the mutation score above the floor.
+4. Run `composer test:mutation` and keep the score above the floor (95%). Survivors must be changes no test could see.
 5. Confirm existing reports still reproduce from their pinned scheme version.
 
 ## Invariants
@@ -31,3 +31,7 @@ description: How the grading engine works and how to change it. Use when adding 
 - A scheme's version is stored on every report and result it produced.
 
 Scheme values come from supplied references or the cbc-assessment and kcse-8-4-4 skills. Mark unconfirmed values (verify) in the scheme metadata.
+
+## PHP-only operations
+
+`mean_grade` and `rank` fixtures (`GradingEvaluator::meanGrade`, `Ranker`) run in PHP only: a device never previews a mean grade or a position. `tests/js/grading.test.ts` skips those kinds by name; every other kind must exist in both languages.

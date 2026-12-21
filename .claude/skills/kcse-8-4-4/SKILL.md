@@ -29,3 +29,11 @@ Keep this mode lean. In 2027 only Form 4 is live and the last KCSE is 2027. The 
 Outputs must match human-supplied sample mark sheets exactly before the phase gate passes.
 
 Related skills: grading-engine, report-cards-pdf.
+
+## How it is built (Phase 4B)
+
+- `exams` + `exam_subjects`. Every paper of every class is an ordinary `Assessment` (`exam_id`, `paper_number`), so marks, submit, lock and offline entry are the 4A grid. Never add a second entry path.
+- A school publishes one scheme per set of boundaries and picks it per exam subject. The exam's own scheme holds the `mean_grade` rule. Subjects play their part through `subjects.exam_role`; no subject names in code.
+- `ExamResults` computes on read from submitted and locked sheets only and stores nothing. `ResultsVisibility` narrows it: managers all, class teachers their class, subject teachers their subject.
+- Absent and exempt: an absent or blank paper leaves the subject incomplete; an exempt paper is left out and the rest rescaled; a mean grade that cannot be made is unranked. STUB rules (OPEN-QUESTIONS Q41).
+- Archive: `archive_batches`, `archive_results` (read-only by trigger; roll back, never edit). Layout in `ArchiveColumns`. It hangs off learners through `LearnerResults`, so export, erasure and import rollback cover it.

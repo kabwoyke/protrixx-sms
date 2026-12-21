@@ -6,8 +6,10 @@ namespace App\Domain\Access\Actions;
 
 use App\Domain\Access\Models\Permission;
 use App\Domain\Access\Models\Role;
+use App\Domain\Access\Models\RoleAbilityUpdate;
 use App\Domain\Access\PermissionCatalogue;
 use App\Domain\Access\RoleTemplates;
+use App\Domain\Access\RoleUpdates;
 use App\Domain\Platform\Models\Tenant;
 use App\Support\Tenancy\Tenancy;
 use Spatie\Permission\PermissionRegistrar;
@@ -39,6 +41,13 @@ final class ProvisionSchoolRoles
                 ]);
 
                 $role->permissions()->attach($abilityIds->only($template['permissions'])->values()->all());
+            }
+
+            // A school given its roles just now starts up to date.
+            if ($existing === []) {
+                foreach (array_keys(RoleUpdates::all()) as $batch) {
+                    RoleAbilityUpdate::query()->firstOrCreate(['batch' => $batch]);
+                }
             }
 
             app(PermissionRegistrar::class)->forgetCachedPermissions();

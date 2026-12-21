@@ -33,6 +33,10 @@ final class StaffNavigation
         $items[] = ['key' => 'allocations', 'route' => 'allocations.index', 'icon' => 'clipboard', 'any' => [P::ALLOCATIONS_MANAGE, P::CURRICULUM_VIEW]];
         $items[] = ['key' => 'timetable', 'route' => 'timetable.index', 'icon' => 'clipboard', 'any' => [P::TIMETABLE_VIEW, P::TIMETABLE_MANAGE]];
         $items[] = ['key' => 'calendar', 'route' => 'calendar.index', 'icon' => 'clock', 'any' => [P::CALENDAR_VIEW, P::CALENDAR_MANAGE]];
+        $items[] = ['key' => 'assessments', 'route' => 'assessments.index', 'icon' => 'clipboard', 'any' => [P::ASSESSMENTS_ENTER, P::ASSESSMENTS_MANAGE]];
+        $items[] = ['key' => 'reports', 'route' => 'reports.index', 'icon' => 'clipboard', 'any' => [P::REPORTS_PREPARE, P::REPORTS_SIGN, P::REPORTS_MANAGE]];
+        $items[] = ['key' => 'analytics', 'route' => 'analytics.index', 'icon' => 'clipboard', 'any' => [P::ANALYTICS_VIEW]];
+        $items[] = ['key' => 'grading', 'route' => 'grading.index', 'icon' => 'clipboard', 'any' => [P::CURRICULUM_VIEW, P::GRADING_MANAGE]];
         $items[] = ['key' => 'imports', 'route' => 'imports.index', 'icon' => 'transfer', 'any' => [P::IMPORTS_RUN]];
         $items[] = ['key' => 'privacy', 'route' => 'privacy.index', 'icon' => 'shield', 'any' => [P::DSR_MANAGE]];
         $items[] = ['key' => 'members', 'route' => 'members.index', 'icon' => 'users', 'any' => [P::MEMBERS_VIEW, P::MEMBERS_MANAGE]];

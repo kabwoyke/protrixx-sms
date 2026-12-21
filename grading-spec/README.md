@@ -3,28 +3,33 @@
 One specification, two implementations. Grading rules are **data** here; the evaluators are generic.
 
 - `schema.json`: JSON Schema (2020-12) for a grading scheme.
-- `schemes/`: real scheme templates (empty until Phase 4; see its README).
+- `schemes/`: scheme templates schools clone (see its README).
 - `fixtures/*.json`: golden cases run by **both** the PHP evaluator (`app/Domain/Assessment/Grading`, authoritative) and the TypeScript evaluator (`resources/js/lib/grading`, advisory previews). If they disagree, the PHP result is right and the TypeScript is fixed. CI fails when either diverges.
 
 ## Numbers are decimal strings
 
 Scores, bounds and points are strings like `"74.5"`: up to 9 whole digits and 6 decimals, no sign, no exponent. JSON numbers are rejected (`invalid_score`) because binary floats cannot be compared exactly across PHP and JavaScript. Both evaluators parse to integers scaled by 10^6, so rounding is exact and identical.
 
-## What Phase 0 evaluates
+## What is evaluated
 
-Banding only: parse the score, round it as the scheme says, check it is inside the scale, find the single band that contains it, return the band and points. `aggregation` and `weighting` exist in the format but are evaluated from Phase 4A.
+| Operation | Input | Fixture `kind` |
+|---|---|---|
+| a mark to a band | one mark or `null` | `evaluate` |
+| a mark out of a total (1 to 1000) | mark, total | `out_of` |
+| a level entered directly | a band code or `null` | `level` |
+| several marks of one subject (`aggregation`: mean or best N) | list of marks | `aggregate` |
+| named components (`weighting`) | component => mark | `weighted` |
+| papers into one subject score (`sum` or `weighted`); also combined exams | method, papers | `papers` |
+| 8-4-4 mean grade (`mean_grade`), **PHP only** | subjects with role, points, marks | `mean_grade` |
+| positions with shared places (1, 2, 2, 4), **PHP only** | points and marks | `rank` |
 
-Results:
+Paper and mean grade results also use `exempt`, and the errors `invalid_method`, `invalid_papers` and `no_mean_grade`. Validation also reports `duplicate_role` and `mean_grade_points` for a `mean_grade` rule.
 
-| Result | Shape |
-|---|---|
-| graded | `{ "status": "graded", "band": code, "points": "…", "rounded": "…" }` (`rounded` printed with the scheme's decimals) |
-| absent | `{ "status": "absent" }` for a `null` score: a missing mark is never treated as zero |
-| error | `{ "status": "error", "code": "invalid_score" \| "out_of_range" \| "invalid_scheme" }` |
+Results: `graded` (band, points, and `rounded` when a mark was given), `absent`, `incomplete` (too few marks for best N, or a weighted component `missing`), or `error` (`invalid_scheme`, `invalid_score`, `out_of_range`, `unknown_band`, `unknown_component`, `no_aggregation`, `no_weighting`, `invalid_total`). A missing mark is never zero. Combined marks are rounded once, from the exact ratio.
 
 ## Scheme invariants (validation error codes)
 
-`invalid_structure`, `invalid_band` (min above max), `duplicate_band_code`, `bound_precision` (a bound has more decimals than `rounding.decimals`), `bands_overlap`, `bands_gap` (adjacent bands must differ by exactly one rounding step), `scale_not_covered`, `bands_outside_scale`, `points_not_monotonic` (points never fall as marks rise). Errors found inside a single band (`invalid_band`, `bound_precision`, `duplicate_band_code`) are reported on their own: cross-band checks are skipped until those are fixed, so one mistake does not cascade into noise. `scale_not_covered` means the bands start above the scale minimum or stop below its maximum; `bands_outside_scale` means a band reaches past either end. An invalid scheme refuses to grade (`invalid_scheme`).
+`invalid_structure`, `weighting_sum` (percentages must add to exactly 100), `duplicate_component`, `invalid_band` (min above max), `duplicate_band_code`, `bound_precision` (a bound has more decimals than `rounding.decimals`), `bands_overlap`, `bands_gap` (adjacent bands must differ by exactly one rounding step), `scale_not_covered`, `bands_outside_scale`, `points_not_monotonic` (points never fall as marks rise). Errors found inside a single band (`invalid_band`, `bound_precision`, `duplicate_band_code`) are reported on their own: cross-band checks are skipped until those are fixed, so one mistake does not cascade into noise. `scale_not_covered` means the bands start above the scale minimum or stop below its maximum; `bands_outside_scale` means a band reaches past either end. An invalid scheme refuses to grade (`invalid_scheme`).
 
 ## Fixture format
 
@@ -44,7 +49,7 @@ Results:
 }
 ```
 
-`validate` fixtures use `base` instead of `scheme` and `expectedErrors` (a sorted list of codes) instead of `input` and `expected`.
+A fixture may name a template with `schemeFile` instead of carrying a `scheme`. `validate` fixtures use `base` instead of `scheme` and `expectedErrors` (a sorted list of codes) instead of `input` and `expected`.
 
 Fixtures that use made-up data say so in `description`, carry `"synthetic": true` and `"status": "test"`, and are never real grading rules.
 

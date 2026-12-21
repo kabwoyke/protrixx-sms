@@ -1,0 +1,128 @@
+{
+  "id": "kcse-12-point",
+  "version": 1,
+  "name": "KCSE 12-point (placeholder boundaries)",
+  "status": "stub",
+  "source": "Grades and points from the project notes. Boundaries are placeholders and the mean grade rule is unconfirmed: no KNEC rule or sample sheet has been supplied.",
+  "verify": [
+    "All percentage boundaries",
+    "Rounding half up to whole marks",
+    "Mean grade subject selection (Mathematics, English or Kiswahili, best five others)",
+    "Rounding of mean points"
+  ],
+  "scale": {
+    "type": "marks",
+    "min": "0",
+    "max": "100"
+  },
+  "rounding": {
+    "mode": "half_up",
+    "decimals": 0
+  },
+  "bands": [
+    {
+      "code": "A",
+      "label": "A",
+      "min": "80",
+      "max": "100",
+      "points": "12"
+    },
+    {
+      "code": "A-",
+      "label": "A-",
+      "min": "75",
+      "max": "79",
+      "points": "11"
+    },
+    {
+      "code": "B+",
+      "label": "B+",
+      "min": "70",
+      "max": "74",
+      "points": "10"
+    },
+    {
+      "code": "B",
+      "label": "B",
+      "min": "65",
+      "max": "69",
+      "points": "9"
+    },
+    {
+      "code": "B-",
+      "label": "B-",
+      "min": "60",
+      "max": "64",
+      "points": "8"
+    },
+    {
+      "code": "C+",
+      "label": "C+",
+      "min": "55",
+      "max": "59",
+      "points": "7"
+    },
+    {
+      "code": "C",
+      "label": "C",
+      "min": "50",
+      "max": "54",
+      "points": "6"
+    },
+    {
+      "code": "C-",
+      "label": "C-",
+      "min": "45",
+      "max": "49",
+      "points": "5"
+    },
+    {
+      "code": "D+",
+      "label": "D+",
+      "min": "40",
+      "max": "44",
+      "points": "4"
+    },
+    {
+      "code": "D",
+      "label": "D",
+      "min": "35",
+      "max": "39",
+      "points": "3"
+    },
+    {
+      "code": "D-",
+      "label": "D-",
+      "min": "30",
+      "max": "34",
+      "points": "2"
+    },
+    {
+      "code": "E",
+      "label": "E",
+      "min": "0",
+      "max": "29",
+      "points": "1"
+    }
+  ],
+  "aggregation": {
+    "type": "none"
+  },
+  "mean_grade": {
+    "compulsory": [
+      {
+        "any_of": [
+          "mathematics"
+        ]
+      },
+      {
+        "any_of": [
+          "english",
+          "kiswahili"
+        ]
+      }
+    ],
+    "others": 5,
+    "rounding": "half_up"
+  }
+}

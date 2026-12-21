@@ -1,6 +1,12 @@
-import { parse, step, type RoundingMode } from './decimal';
+import { FACTOR, parse, step, type RoundingMode } from './decimal';
 
 const ROUNDING_MODES: readonly string[] = ['half_up', 'half_even', 'down', 'up'];
+const AGGREGATIONS: readonly unknown[] = ['none', 'mean', 'best_n'];
+
+const ROLES: readonly unknown[] = ['mathematics', 'english', 'kiswahili', 'science', 'humanity', 'technical', 'other'];
+
+/** Widest scale whose marks can be combined without leaving exact arithmetic. */
+const MAX_COMBINABLE = 1000 * FACTOR;
 
 interface ParsedBand {
     code: string;
@@ -82,12 +88,116 @@ function normalise(errors: string[]): string[] {
     return [...new Set(errors)].sort();
 }
 
+/** The optional aggregation and weighting. Null means they are not even the right shape. */
+function combiningErrors(scheme: Json, scaleMax: number): string[] | null {
+    const errors: string[] = [];
+    let combines = false;
+
+    const aggregation = scheme.aggregation;
+    if (aggregation !== undefined && aggregation !== null) {
+        if (!isRecord(aggregation) || !AGGREGATIONS.includes(aggregation.type)) {
+            return null;
+        }
+        const n = aggregation.n;
+        if (aggregation.type === 'best_n' && (typeof n !== 'number' || !Number.isInteger(n) || n < 1)) {
+            return null;
+        }
+        combines = aggregation.type !== 'none';
+    }
+
+    const weighting = scheme.weighting;
+    if (weighting !== undefined && weighting !== null) {
+        if (!Array.isArray(weighting) || weighting.length === 0) {
+            return null;
+        }
+
+        const names = new Set<string>();
+        let total = 0;
+        for (const part of weighting) {
+            const name: unknown = isRecord(part) ? part.component : null;
+            const percent = isRecord(part) ? parse(part.percent) : null;
+            if (!nonEmptyString(name) || percent === null || percent === 0) {
+                return null;
+            }
+            if (names.has(name)) {
+                errors.push('duplicate_component');
+            }
+            names.add(name);
+            total += percent;
+        }
+
+        if (errors.length === 0 && total !== 100 * FACTOR) {
+            errors.push('weighting_sum');
+        }
+        combines = true;
+    }
+
+    return combines && scaleMax > MAX_COMBINABLE ? null : errors;
+}
+
+/** The optional mean grade rule. Null means it is not even the right shape. */
+function meanGradeErrors(scheme: Json, points: number[]): string[] | null {
+    if (!Object.hasOwn(scheme, 'mean_grade')) {
+        return [];
+    }
+
+    const rule = scheme.mean_grade;
+    if (!isRecord(rule)) {
+        return null;
+    }
+    const { compulsory, others, rounding } = rule;
+    if (
+        !Array.isArray(compulsory) ||
+        typeof others !== 'number' ||
+        !Number.isInteger(others) ||
+        others < 0 ||
+        others > 20 ||
+        typeof rounding !== 'string' ||
+        !ROUNDING_MODES.includes(rounding)
+    ) {
+        return null;
+    }
+
+    const asked: unknown[] = [];
+    for (const slot of compulsory) {
+        const roles: unknown = isRecord(slot) ? slot.any_of : null;
+        if (!Array.isArray(roles) || roles.length === 0 || roles.some((role) => !ROLES.includes(role))) {
+            return null;
+        }
+        asked.push(...(roles as unknown[]));
+    }
+
+    if (compulsory.length === 0 && others === 0) {
+        return null;
+    }
+
+    const errors = asked.length === new Set(asked).size ? [] : ['duplicate_role'];
+    const sorted = [...points].sort((a, b) => a - b);
+    sorted.forEach((value, index) => {
+        if (value % FACTOR !== 0 || (index > 0 && value !== (sorted[index - 1] ?? 0) + FACTOR)) {
+            errors.push('mean_grade_points');
+        }
+    });
+
+    return errors;
+}
+
 /** Returns sorted, unique error codes; empty when the scheme is valid. Mirrors SchemeValidator.php. */
 export function validateScheme(scheme: unknown): string[] {
     const parsed = parseScheme(scheme);
     if (parsed === null) {
         return ['invalid_structure'];
     }
+
+    const combined = combiningErrors(scheme as Json, parsed.scaleMax);
+    const meanGrade = meanGradeErrors(
+        scheme as Json,
+        parsed.bands.map((band) => band.points),
+    );
+    if (combined === null || meanGrade === null) {
+        return ['invalid_structure'];
+    }
+    const combining = [...combined, ...meanGrade];
 
     const unit = step(parsed.decimals);
     const local: string[] = [];
@@ -107,7 +217,7 @@ export function validateScheme(scheme: unknown): string[] {
     }
 
     if (local.length > 0) {
-        return normalise(local);
+        return normalise([...local, ...combining]);
     }
 
     const bands = [...parsed.bands].sort((a, b) => a.min - b.min);
@@ -139,5 +249,5 @@ export function validateScheme(scheme: unknown): string[] {
         errors.push('bands_outside_scale');
     }
 
-    return normalise(errors);
+    return normalise([...errors, ...combining]);
 }

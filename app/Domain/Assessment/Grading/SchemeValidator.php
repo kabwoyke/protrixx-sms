@@ -10,6 +10,14 @@ namespace App\Domain\Assessment\Grading;
  */
 final class SchemeValidator
 {
+    private const AGGREGATIONS = ['none', 'mean', 'best_n'];
+
+    /** The kinds of subject a mean grade rule can ask for. */
+    public const ROLES = ['mathematics', 'english', 'kiswahili', 'science', 'humanity', 'technical', 'other'];
+
+    /** Widest scale whose marks can be combined without leaving exact integer arithmetic. */
+    private const MAX_COMBINABLE = 1000 * ScaledDecimal::FACTOR;
+
     private const ROUNDING_MODES = ['half_up', 'half_even', 'down', 'up'];
 
     /**
@@ -25,6 +33,15 @@ final class SchemeValidator
         }
 
         [$scaleMin, $scaleMax, $decimals, $bands] = $parsed;
+
+        $combining = $this->combiningErrors($scheme, $scaleMax);
+        $meanGrade = $this->meanGradeErrors($scheme, array_column($bands, 'points'));
+        if ($combining !== null && $meanGrade !== null) {
+            $combining = [...$combining, ...$meanGrade];
+        }
+        if ($combining === null || $meanGrade === null) {
+            return ['invalid_structure'];
+        }
         $step = ScaledDecimal::step($decimals);
 
         $local = [];
@@ -45,7 +62,7 @@ final class SchemeValidator
         }
 
         if ($local !== []) {
-            return $this->normalise($local);
+            return $this->normalise([...$local, ...$combining]);
         }
 
         usort($bands, fn (array $a, array $b): int => $a['min'] <=> $b['min']);
@@ -78,7 +95,107 @@ final class SchemeValidator
             $errors[] = 'bands_outside_scale';
         }
 
-        return $this->normalise($errors);
+        return $this->normalise([...$errors, ...$combining]);
+    }
+
+    /**
+     * Checks the optional aggregation and weighting. Null means they are not even the right shape.
+     *
+     * @param  array<mixed>  $scheme
+     * @return list<string>|null
+     */
+    private function combiningErrors(array $scheme, int $scaleMax): ?array
+    {
+        $errors = [];
+        $combines = false;
+
+        if (array_key_exists('aggregation', $scheme) && $scheme['aggregation'] !== null) {
+            $aggregation = $scheme['aggregation'];
+            $type = is_array($aggregation) ? ($aggregation['type'] ?? null) : null;
+            $n = is_array($aggregation) ? ($aggregation['n'] ?? null) : null;
+
+            if (! in_array($type, self::AGGREGATIONS, true) || ($type === 'best_n' && (! is_int($n) || $n < 1))) {
+                return null;
+            }
+            $combines = $type !== 'none';
+        }
+
+        if (array_key_exists('weighting', $scheme) && $scheme['weighting'] !== null) {
+            $weighting = $scheme['weighting'];
+            if (! is_array($weighting) || $weighting === [] || ! array_is_list($weighting)) {
+                return null;
+            }
+
+            $names = [];
+            $total = 0;
+            foreach ($weighting as $part) {
+                $name = is_array($part) ? ($part['component'] ?? null) : null;
+                $percent = is_array($part) ? ScaledDecimal::parse($part['percent'] ?? null) : null;
+
+                if (! is_string($name) || $name === '' || $percent === null || $percent === 0) {
+                    return null;
+                }
+                if (in_array($name, $names, true)) {
+                    $errors[] = 'duplicate_component';
+                }
+                $names[] = $name;
+                $total += $percent;
+            }
+
+            if ($errors === [] && $total !== 100 * ScaledDecimal::FACTOR) {
+                $errors[] = 'weighting_sum';
+            }
+            $combines = true;
+        }
+
+        return $combines && $scaleMax > self::MAX_COMBINABLE ? null : $errors;
+    }
+
+    /**
+     * Checks the optional mean grade rule. Null means it is not even the right shape.
+     *
+     * @param  array<mixed>  $scheme
+     * @param  list<int>  $points
+     * @return list<string>|null
+     */
+    private function meanGradeErrors(array $scheme, array $points): ?array
+    {
+        if (! array_key_exists('mean_grade', $scheme)) {
+            return [];
+        }
+
+        $rule = $scheme['mean_grade'];
+        $compulsory = is_array($rule) ? ($rule['compulsory'] ?? null) : null;
+        $others = is_array($rule) ? ($rule['others'] ?? null) : null;
+
+        if (! is_array($rule) || ! is_array($compulsory) || ! array_is_list($compulsory) || ! is_int($others) || $others < 0 || $others > 20
+            || ! in_array($rule['rounding'] ?? null, self::ROUNDING_MODES, true)) {
+            return null;
+        }
+
+        $asked = [];
+        foreach ($compulsory as $slot) {
+            $roles = is_array($slot) ? ($slot['any_of'] ?? null) : null;
+            if (! is_array($roles) || $roles === [] || ! array_is_list($roles) || array_diff($roles, self::ROLES) !== []) {
+                return null;
+            }
+            $asked = [...$asked, ...$roles];
+        }
+
+        if ($compulsory === [] && $others === 0) {
+            return null;
+        }
+
+        $errors = count($asked) === count(array_unique($asked)) ? [] : ['duplicate_role'];
+
+        sort($points);
+        foreach ($points as $i => $value) {
+            if ($value % ScaledDecimal::FACTOR !== 0 || ($i > 0 && $value !== $points[$i - 1] + ScaledDecimal::FACTOR)) {
+                $errors[] = 'mean_grade_points';
+            }
+        }
+
+        return $errors;
     }
 
     /**

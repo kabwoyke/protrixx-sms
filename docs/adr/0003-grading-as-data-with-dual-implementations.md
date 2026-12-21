@@ -26,5 +26,12 @@ The fixtures use **synthetic** schemes labelled `status: test`, `synthetic: true
 ## Consequences
 
 - Known limit: JSON Schema cannot compare two decimal strings (scale minimum against maximum). The code validators are stricter than the schema; tests assert the safe direction (anything the schema rejects, the code rejects).
-- Mutation testing (Infection) on `app/Domain/Assessment/Grading` is planned once the first real scheme and aggregation exist; the config is not added yet because there is not enough logic to set a meaningful floor.
+- Mutation testing of `app/Domain/Assessment/Grading` (Phase 4A): `composer test:mutation`, floor 95%, using Pest's own mutation testing. Infection 0.35.16 cannot run a Pest suite here (it reads Pest's version as PHPUnit's and cannot match Pest's test names). It stays installed, unused, until its removal is approved. On Windows Pest must be started with native path separators, or every mutant fails to start and counts as caught (`tests/mutation.php`).
 - When real schemes are added they must carry `source` and `verify` metadata and pass the same invariants.
+
+## Phase 4B (8-4-4)
+
+- `papers` (several papers into one subject score, also used to weight combined exams) exists in both evaluators. PHP uses `brick/math` and TypeScript `BigInt`, because papers out of different totals make fractions too large for plain integers.
+- `meanGrade` and `Ranker` are PHP only: nothing offline shows a mean grade or a position, so a second implementation would only be something else to keep in step.
+- A `mean_grade` rule is part of the scheme, so it is versioned and frozen with the boundaries.
+- `grading-spec/schemes` now holds four templates, none verified against a KNEC circular.

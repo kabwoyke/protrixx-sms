@@ -1,0 +1,386 @@
+{
+  "description": "Every band edge of the draft KJSEA template. Changes to the template must change these on purpose.",
+  "kind": "evaluate",
+  "schemeFile": "cbc-8-level-kjsea.json",
+  "cases": [
+    {
+      "name": "EE1 min 90",
+      "input": {
+        "score": "90"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE1",
+        "points": "8",
+        "rounded": "90"
+      }
+    },
+    {
+      "name": "EE1 max 100",
+      "input": {
+        "score": "100"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE1",
+        "points": "8",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "EE2 min 75",
+      "input": {
+        "score": "75"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE2",
+        "points": "7",
+        "rounded": "75"
+      }
+    },
+    {
+      "name": "EE2 max 89",
+      "input": {
+        "score": "89"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE2",
+        "points": "7",
+        "rounded": "89"
+      }
+    },
+    {
+      "name": "ME1 min 58",
+      "input": {
+        "score": "58"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME1",
+        "points": "6",
+        "rounded": "58"
+      }
+    },
+    {
+      "name": "ME1 max 74",
+      "input": {
+        "score": "74"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME1",
+        "points": "6",
+        "rounded": "74"
+      }
+    },
+    {
+      "name": "ME2 min 41",
+      "input": {
+        "score": "41"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME2",
+        "points": "5",
+        "rounded": "41"
+      }
+    },
+    {
+      "name": "ME2 max 57",
+      "input": {
+        "score": "57"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME2",
+        "points": "5",
+        "rounded": "57"
+      }
+    },
+    {
+      "name": "AE1 min 31",
+      "input": {
+        "score": "31"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE1",
+        "points": "4",
+        "rounded": "31"
+      }
+    },
+    {
+      "name": "AE1 max 40",
+      "input": {
+        "score": "40"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE1",
+        "points": "4",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "AE2 min 21",
+      "input": {
+        "score": "21"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE2",
+        "points": "3",
+        "rounded": "21"
+      }
+    },
+    {
+      "name": "AE2 max 30",
+      "input": {
+        "score": "30"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE2",
+        "points": "3",
+        "rounded": "30"
+      }
+    },
+    {
+      "name": "BE1 min 11",
+      "input": {
+        "score": "11"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE1",
+        "points": "2",
+        "rounded": "11"
+      }
+    },
+    {
+      "name": "BE1 max 20",
+      "input": {
+        "score": "20"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE1",
+        "points": "2",
+        "rounded": "20"
+      }
+    },
+    {
+      "name": "BE2 min 0",
+      "input": {
+        "score": "0"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE2",
+        "points": "1",
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "BE2 max 10",
+      "input": {
+        "score": "10"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE2",
+        "points": "1",
+        "rounded": "10"
+      }
+    },
+    {
+      "name": "10.5 rounds up into BE1",
+      "input": {
+        "score": "10.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE1",
+        "points": "2",
+        "rounded": "11"
+      }
+    },
+    {
+      "name": "10.499999 stays in BE2",
+      "input": {
+        "score": "10.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE2",
+        "points": "1",
+        "rounded": "10"
+      }
+    },
+    {
+      "name": "20.5 rounds up into AE2",
+      "input": {
+        "score": "20.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE2",
+        "points": "3",
+        "rounded": "21"
+      }
+    },
+    {
+      "name": "20.499999 stays in BE1",
+      "input": {
+        "score": "20.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE1",
+        "points": "2",
+        "rounded": "20"
+      }
+    },
+    {
+      "name": "30.5 rounds up into AE1",
+      "input": {
+        "score": "30.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE1",
+        "points": "4",
+        "rounded": "31"
+      }
+    },
+    {
+      "name": "30.499999 stays in AE2",
+      "input": {
+        "score": "30.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE2",
+        "points": "3",
+        "rounded": "30"
+      }
+    },
+    {
+      "name": "40.5 rounds up into ME2",
+      "input": {
+        "score": "40.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME2",
+        "points": "5",
+        "rounded": "41"
+      }
+    },
+    {
+      "name": "40.499999 stays in AE1",
+      "input": {
+        "score": "40.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE1",
+        "points": "4",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "57.5 rounds up into ME1",
+      "input": {
+        "score": "57.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME1",
+        "points": "6",
+        "rounded": "58"
+      }
+    },
+    {
+      "name": "57.499999 stays in ME2",
+      "input": {
+        "score": "57.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME2",
+        "points": "5",
+        "rounded": "57"
+      }
+    },
+    {
+      "name": "74.5 rounds up into EE2",
+      "input": {
+        "score": "74.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE2",
+        "points": "7",
+        "rounded": "75"
+      }
+    },
+    {
+      "name": "74.499999 stays in ME1",
+      "input": {
+        "score": "74.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME1",
+        "points": "6",
+        "rounded": "74"
+      }
+    },
+    {
+      "name": "89.5 rounds up into EE1",
+      "input": {
+        "score": "89.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE1",
+        "points": "8",
+        "rounded": "90"
+      }
+    },
+    {
+      "name": "89.499999 stays in EE2",
+      "input": {
+        "score": "89.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE2",
+        "points": "7",
+        "rounded": "89"
+      }
+    },
+    {
+      "name": "absent is not zero",
+      "input": {
+        "score": null
+      },
+      "expected": {
+        "status": "absent"
+      }
+    },
+    {
+      "name": "above the scale",
+      "input": {
+        "score": "101"
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    }
+  ]
+}

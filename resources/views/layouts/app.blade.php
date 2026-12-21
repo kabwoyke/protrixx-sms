@@ -19,7 +19,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-surface font-sans text-content antialiased">
+    <body class="flex min-h-screen flex-col bg-surface font-sans text-content antialiased" data-user="{{ auth()->id() }}">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-action focus:px-4 focus:py-2 focus:text-on-action">
             {{ __('ui.skip_to_content') }}
         </a>
@@ -54,7 +54,7 @@
                                  class="absolute right-0 mt-2 w-60 rounded-xl border border-edge-subtle bg-surface-raised p-2 shadow-lg">
                                 <a href="{{ route('account.security') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">{{ __('ui.account.security.title') }}</a>
                                 <a href="{{ route('account.devices') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">{{ __('ui.account.devices.title') }}</a>
-                                <form method="POST" action="{{ route('logout') }}">
+                                <form method="POST" action="{{ route('logout') }}" data-sign-out>
                                     @csrf
                                     <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-surface-muted">{{ __('ui.auth.logout') }}</button>
                                 </form>

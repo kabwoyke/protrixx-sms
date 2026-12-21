@@ -1,0 +1,127 @@
+{
+  "description": "Every band edge of the legacy-primary-kcpe-500 placeholder template.",
+  "kind": "evaluate",
+  "schemeFile": "legacy-primary-kcpe-500.json",
+  "cases": [
+    {
+      "name": "A min 400",
+      "input": {
+        "score": "400"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "A",
+        "points": "5",
+        "rounded": "400"
+      }
+    },
+    {
+      "name": "A max 500",
+      "input": {
+        "score": "500"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "A",
+        "points": "5",
+        "rounded": "500"
+      }
+    },
+    {
+      "name": "B min 300",
+      "input": {
+        "score": "300"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B",
+        "points": "4",
+        "rounded": "300"
+      }
+    },
+    {
+      "name": "B max 399",
+      "input": {
+        "score": "399"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "B",
+        "points": "4",
+        "rounded": "399"
+      }
+    },
+    {
+      "name": "C min 200",
+      "input": {
+        "score": "200"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C",
+        "points": "3",
+        "rounded": "200"
+      }
+    },
+    {
+      "name": "C max 299",
+      "input": {
+        "score": "299"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "C",
+        "points": "3",
+        "rounded": "299"
+      }
+    },
+    {
+      "name": "D min 100",
+      "input": {
+        "score": "100"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D",
+        "points": "2",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "D max 199",
+      "input": {
+        "score": "199"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "D",
+        "points": "2",
+        "rounded": "199"
+      }
+    },
+    {
+      "name": "E min 0",
+      "input": {
+        "score": "0"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "E",
+        "points": "1",
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "E max 99",
+      "input": {
+        "score": "99"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "E",
+        "points": "1",
+        "rounded": "99"
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "description": "Positions with ties (synthetic). PHP only: a device never ranks.",
+  "kind": "rank",
+  "cases": [
+    {
+      "name": "shared place, then the next is skipped",
+      "input": {
+        "entries": [
+          {
+            "key": "d",
+            "points": "40",
+            "marks": "100"
+          },
+          {
+            "key": "a",
+            "points": "70",
+            "marks": "100"
+          },
+          {
+            "key": "c",
+            "points": "60",
+            "marks": "100"
+          },
+          {
+            "key": "b",
+            "points": "60",
+            "marks": "100"
+          }
+        ]
+      },
+      "expected": {
+        "a": 1,
+        "b": 2,
+        "c": 2,
+        "d": 4
+      }
+    },
+    {
+      "name": "marks separate equal points",
+      "input": {
+        "entries": [
+          {
+            "key": "a",
+            "points": "60",
+            "marks": "400"
+          },
+          {
+            "key": "b",
+            "points": "60",
+            "marks": "401.5"
+          }
+        ]
+      },
+      "expected": {
+        "b": 1,
+        "a": 2
+      }
+    },
+    {
+      "name": "points outrank marks",
+      "input": {
+        "entries": [
+          {
+            "key": "a",
+            "points": "59",
+            "marks": "500"
+          },
+          {
+            "key": "b",
+            "points": "60",
+            "marks": "100"
+          }
+        ]
+      },
+      "expected": {
+        "b": 1,
+        "a": 2
+      }
+    },
+    {
+      "name": "three equal at the top",
+      "input": {
+        "entries": [
+          {
+            "key": "c",
+            "points": "7",
+            "marks": "100"
+          },
+          {
+            "key": "a",
+            "points": "7",
+            "marks": "100"
+          },
+          {
+            "key": "d",
+            "points": "6",
+            "marks": "100"
+          },
+          {
+            "key": "b",
+            "points": "7",
+            "marks": "100"
+          }
+        ]
+      },
+      "expected": {
+        "a": 1,
+        "b": 1,
+        "c": 1,
+        "d": 4
+      }
+    },
+    {
+      "name": "equal values written differently still tie",
+      "input": {
+        "entries": [
+          {
+            "key": "a",
+            "points": "7.0",
+            "marks": "100"
+          },
+          {
+            "key": "b",
+            "points": "7",
+            "marks": "100.00"
+          }
+        ]
+      },
+      "expected": {
+        "a": 1,
+        "b": 1
+      }
+    },
+    {
+      "name": "nobody",
+      "input": {
+        "entries": []
+      },
+      "expected": []
+    }
+  ]
+}

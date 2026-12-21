@@ -6,6 +6,13 @@
         </div>
         <div class="flex gap-2">
             <a href="{{ route('learners.index') }}" wire:navigate class="inline-flex min-h-11 items-center px-3 font-semibold text-primary-700 underline">{{ __('ui.learners.back') }}</a>
+            @can('reports:manage')
+                @foreach (['transcript', 'transfer', 'leaving'] as $kind)
+                    @if (! $learner->processing_restricted_at && ($kind === 'transcript' || $learner->status !== 'active'))
+                        <a href="{{ route('learners.document-pdf', [$learner, $kind]) }}" class="inline-flex min-h-11 items-center rounded-lg border border-edge px-4 font-semibold">{{ __('ui.documents.'.$kind) }}</a>
+                    @endif
+                @endforeach
+            @endcan
             @if ($canManage && $learner->status === 'active')
                 <a href="{{ route('learners.id-card', $learner) }}" class="inline-flex min-h-11 items-center rounded-lg border border-edge px-4 font-semibold">{{ __('ui.learners.id_card') }}</a>
             @endif
@@ -144,6 +151,34 @@
             </x-ui.card>
         @endif
     </section>
+
+    @if ($archive !== [])
+        <section class="space-y-3" aria-labelledby="archive-h">
+            <h2 id="archive-h" class="text-lg font-semibold">{{ __('ui.archive.on_record') }}</h2>
+            <x-ui.card class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left">
+                            <th class="py-1 pr-2">{{ __('ui.archive.exam') }}</th>
+                            <th class="py-1 pr-2">{{ __('ui.exams.subject') }}</th>
+                            <th class="py-1 pr-2">{{ __('ui.archive.mark') }}</th>
+                            <th class="py-1">{{ __('ui.archive.grade') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($archive as $line)
+                            <tr class="border-t border-edge-subtle">
+                                <th scope="row" class="py-1 pr-2 text-left font-medium">{{ __('ui.archive.types.'.$line['exam']) }} {{ $line['level'] }} · {{ $line['year'] }}@if ($line['term']) · {{ __('ui.assessments.term_number', ['number' => $line['term']]) }}@endif</th>
+                                <td class="py-1 pr-2">{{ $line['subject'] }}</td>
+                                <td class="py-1 pr-2">{{ $line['score'] }}@if ($line['out_of']) / {{ $line['out_of'] }}@endif</td>
+                                <td class="py-1">{{ $line['grade'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </x-ui.card>
+        </section>
+    @endif
 
     @if ($canMedical)
         <section class="space-y-3" aria-labelledby="med-h">

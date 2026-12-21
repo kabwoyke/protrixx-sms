@@ -9,6 +9,7 @@ This project never invents curriculum, grading, legal or statutory data. Real va
 | # | What | Put it in | Needed before | Used for |
 |---|---|---|---|---|
 | 1 | KICD curriculum designs per level (learning areas, strands, sub-strands) | `kicd/` | Phase 3 | Subject lists and curriculum structure |
+| 1b | Official core competencies, values, contemporary issues and their rating scale (format: `database/curriculum/ratings.stub.json`) | `ratings/framework.json` | Phase 4A | Termly ratings |
 | 2 | Sample **CBC** report forms from pilot schools | `report-forms/cbc/` | Phase 4A and 5 | Report card layout and content |
 | 3 | Sample **8-4-4** report forms | `report-forms/8-4-4/` | Phase 4B and 5 | Legacy report layout |
 | 4 | KNEC circulars: KJSEA and KPSEA grading and weighting (PLAN lists values to verify, including the 60/20/20 weighting) | `knec/` | Phase 4A | CBC and KJSEA grading schemes |

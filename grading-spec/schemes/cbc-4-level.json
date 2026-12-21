@@ -1,0 +1,53 @@
+{
+  "id": "cbc-4-level",
+  "version": 1,
+  "name": "CBC four levels (placeholder boundaries)",
+  "status": "stub",
+  "source": "Placeholder: equal quarters, not an official scale. A school must set its own boundaries.",
+  "verify": [
+    "All percentage boundaries",
+    "Rounding half up to whole marks"
+  ],
+  "scale": {
+    "type": "marks",
+    "min": "0",
+    "max": "100"
+  },
+  "rounding": {
+    "mode": "half_up",
+    "decimals": 0
+  },
+  "bands": [
+    {
+      "code": "EE",
+      "label": "Exceeding Expectation",
+      "min": "75",
+      "max": "100",
+      "points": "4"
+    },
+    {
+      "code": "ME",
+      "label": "Meeting Expectation",
+      "min": "50",
+      "max": "74",
+      "points": "3"
+    },
+    {
+      "code": "AE",
+      "label": "Approaching Expectation",
+      "min": "25",
+      "max": "49",
+      "points": "2"
+    },
+    {
+      "code": "BE",
+      "label": "Below Expectation",
+      "min": "0",
+      "max": "24",
+      "points": "1"
+    }
+  ],
+  "aggregation": {
+    "type": "none"
+  }
+}

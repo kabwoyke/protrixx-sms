@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Assessment\Grading;
 
+use Brick\Math\BigInteger;
 use InvalidArgumentException;
 
 /**
@@ -48,20 +49,30 @@ final class ScaledDecimal
      */
     public static function round(int $scaled, string $mode, int $decimals): int
     {
+        return self::roundRatio($scaled, 1, $mode, $decimals);
+    }
+
+    /**
+     * Round $numerator / $denominator (in scaled units) once, exactly: a mean or a weighted mark is
+     * never cut to six decimals before the scheme's rounding sees it. Papers marked out of
+     * different totals make fractions too big for plain integers.
+     */
+    public static function roundRatio(int|BigInteger $numerator, int|BigInteger $denominator, string $mode, int $decimals): int
+    {
         $unit = self::step($decimals);
-        $quotient = intdiv($scaled, $unit);
-        $remainder = $scaled % $unit;
-        $twice = $remainder * 2;
+        $divisor = BigInteger::of($denominator)->multipliedBy($unit);
+        [$quotient, $remainder] = BigInteger::of($numerator)->quotientAndRemainder($divisor);
+        $half = $remainder->multipliedBy(2)->compareTo($divisor);
 
         $roundUp = match ($mode) {
-            'half_up' => $twice >= $unit,
-            'half_even' => $twice > $unit || ($twice === $unit && $quotient % 2 === 1),
+            'half_up' => $half >= 0,
+            'half_even' => $half > 0 || ($half === 0 && $quotient->isOdd()),
             'down' => false,
-            'up' => $remainder > 0,
+            'up' => ! $remainder->isZero(),
             default => throw new InvalidArgumentException("Unknown rounding mode: {$mode}"),
         };
 
-        return ($quotient + ($roundUp ? 1 : 0)) * $unit;
+        return ($quotient->toInt() + ($roundUp ? 1 : 0)) * $unit;
     }
 
     /**

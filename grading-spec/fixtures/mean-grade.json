@@ -1,0 +1,655 @@
+{
+  "description": "Mean grade selection on a SYNTHETIC scheme (test data only). PHP only: a device never works out a mean grade.",
+  "kind": "mean_grade",
+  "scheme": {
+    "id": "synthetic-mean",
+    "version": 1,
+    "name": "Synthetic mean grade scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "P1",
+        "label": "P1",
+        "min": "0",
+        "max": "29",
+        "points": "1"
+      },
+      {
+        "code": "P2",
+        "label": "P2",
+        "min": "30",
+        "max": "34",
+        "points": "2"
+      },
+      {
+        "code": "P3",
+        "label": "P3",
+        "min": "35",
+        "max": "39",
+        "points": "3"
+      },
+      {
+        "code": "P4",
+        "label": "P4",
+        "min": "40",
+        "max": "44",
+        "points": "4"
+      },
+      {
+        "code": "P5",
+        "label": "P5",
+        "min": "45",
+        "max": "49",
+        "points": "5"
+      },
+      {
+        "code": "P6",
+        "label": "P6",
+        "min": "50",
+        "max": "54",
+        "points": "6"
+      },
+      {
+        "code": "P7",
+        "label": "P7",
+        "min": "55",
+        "max": "59",
+        "points": "7"
+      },
+      {
+        "code": "P8",
+        "label": "P8",
+        "min": "60",
+        "max": "64",
+        "points": "8"
+      },
+      {
+        "code": "P9",
+        "label": "P9",
+        "min": "65",
+        "max": "69",
+        "points": "9"
+      },
+      {
+        "code": "P10",
+        "label": "P10",
+        "min": "70",
+        "max": "74",
+        "points": "10"
+      },
+      {
+        "code": "P11",
+        "label": "P11",
+        "min": "75",
+        "max": "79",
+        "points": "11"
+      },
+      {
+        "code": "P12",
+        "label": "P12",
+        "min": "80",
+        "max": "100",
+        "points": "12"
+      }
+    ],
+    "mean_grade": {
+      "compulsory": [
+        {
+          "any_of": [
+            "mathematics"
+          ]
+        },
+        {
+          "any_of": [
+            "english",
+            "kiswahili"
+          ]
+        }
+      ],
+      "others": 2,
+      "rounding": "half_up"
+    }
+  },
+  "cases": [
+    {
+      "name": "mathematics, the better language, then the best two of the rest",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "kis",
+            "role": "kiswahili",
+            "points": "10",
+            "marks": "70"
+          },
+          {
+            "key": "bio",
+            "role": "science",
+            "points": "9",
+            "marks": "65"
+          },
+          {
+            "key": "his",
+            "role": "humanity",
+            "points": "7",
+            "marks": "55"
+          },
+          {
+            "key": "agr",
+            "role": "technical",
+            "points": "11",
+            "marks": "75"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "P9",
+        "points": "35",
+        "mean": "8.7500",
+        "marks": "250",
+        "counted": [
+          "mat",
+          "kis",
+          "agr",
+          "bio"
+        ]
+      }
+    },
+    {
+      "name": "the mean is rounded down when the scheme says so",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "kis",
+            "role": "kiswahili",
+            "points": "10",
+            "marks": "70"
+          },
+          {
+            "key": "bio",
+            "role": "science",
+            "points": "9",
+            "marks": "65"
+          },
+          {
+            "key": "his",
+            "role": "humanity",
+            "points": "7",
+            "marks": "55"
+          },
+          {
+            "key": "agr",
+            "role": "technical",
+            "points": "11",
+            "marks": "75"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "P8",
+        "points": "35",
+        "mean": "8.7500",
+        "marks": "250",
+        "counted": [
+          "mat",
+          "kis",
+          "agr",
+          "bio"
+        ]
+      },
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [
+            {
+              "any_of": [
+                "mathematics"
+              ]
+            },
+            {
+              "any_of": [
+                "english",
+                "kiswahili"
+              ]
+            }
+          ],
+          "others": 2,
+          "rounding": "down"
+        }
+      }
+    },
+    {
+      "name": "no mathematics grade",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": null,
+            "marks": null
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "kis",
+            "role": "kiswahili",
+            "points": "10",
+            "marks": "70"
+          },
+          {
+            "key": "bio",
+            "role": "science",
+            "points": "9",
+            "marks": "65"
+          },
+          {
+            "key": "his",
+            "role": "humanity",
+            "points": "7",
+            "marks": "55"
+          },
+          {
+            "key": "agr",
+            "role": "technical",
+            "points": "11",
+            "marks": "75"
+          }
+        ]
+      },
+      "expected": {
+        "status": "incomplete",
+        "missing": [
+          "mathematics"
+        ]
+      }
+    },
+    {
+      "name": "neither language",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "bio",
+            "role": "science",
+            "points": "9",
+            "marks": "65"
+          },
+          {
+            "key": "his",
+            "role": "humanity",
+            "points": "7",
+            "marks": "55"
+          },
+          {
+            "key": "agr",
+            "role": "technical",
+            "points": "11",
+            "marks": "75"
+          }
+        ]
+      },
+      "expected": {
+        "status": "incomplete",
+        "missing": [
+          "english|kiswahili"
+        ]
+      }
+    },
+    {
+      "name": "too few other subjects",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "bio",
+            "role": "science",
+            "points": "9",
+            "marks": "50"
+          }
+        ]
+      },
+      "expected": {
+        "status": "incomplete",
+        "missing": [
+          "others"
+        ]
+      }
+    },
+    {
+      "name": "nothing graded at all",
+      "input": {
+        "subjects": []
+      },
+      "expected": {
+        "status": "incomplete",
+        "missing": [
+          "mathematics",
+          "english|kiswahili",
+          "others"
+        ]
+      }
+    },
+    {
+      "name": "equal points go to the higher mark, then the lower key",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "c",
+            "role": "science",
+            "points": "9",
+            "marks": "60"
+          },
+          {
+            "key": "b",
+            "role": "science",
+            "points": "9",
+            "marks": "70"
+          },
+          {
+            "key": "a",
+            "role": "science",
+            "points": "9",
+            "marks": "60"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "P8",
+        "points": "31",
+        "mean": "7.7500",
+        "marks": "230",
+        "counted": [
+          "mat",
+          "eng",
+          "b",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "a subject with no role counts among the others",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "x",
+            "role": null,
+            "points": "12",
+            "marks": "90"
+          },
+          {
+            "key": "y",
+            "role": null,
+            "points": "12",
+            "marks": "91"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "P9",
+        "points": "37",
+        "mean": "9.2500",
+        "marks": "281",
+        "counted": [
+          "mat",
+          "eng",
+          "y",
+          "x"
+        ]
+      }
+    },
+    {
+      "name": "half marks in the total",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40.5"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60.25"
+          },
+          {
+            "key": "x",
+            "role": null,
+            "points": "1",
+            "marks": "1"
+          },
+          {
+            "key": "y",
+            "role": null,
+            "points": "1",
+            "marks": "1"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "P4",
+        "points": "15",
+        "mean": "3.7500",
+        "marks": "102.75",
+        "counted": [
+          "mat",
+          "eng",
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "a plain best three",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": "40"
+          },
+          {
+            "key": "eng",
+            "role": "english",
+            "points": "8",
+            "marks": "60"
+          },
+          {
+            "key": "kis",
+            "role": "kiswahili",
+            "points": "10",
+            "marks": "70"
+          },
+          {
+            "key": "bio",
+            "role": "science",
+            "points": "9",
+            "marks": "65"
+          },
+          {
+            "key": "his",
+            "role": "humanity",
+            "points": "7",
+            "marks": "55"
+          },
+          {
+            "key": "agr",
+            "role": "technical",
+            "points": "11",
+            "marks": "75"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "P10",
+        "points": "30",
+        "mean": "10.0000",
+        "marks": "210",
+        "counted": [
+          "agr",
+          "kis",
+          "bio"
+        ]
+      },
+      "overrides": {
+        "mean_grade": {
+          "compulsory": [],
+          "others": 3,
+          "rounding": "half_up"
+        }
+      }
+    },
+    {
+      "name": "points above the scheme",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "13",
+            "marks": "50"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    },
+    {
+      "name": "points below the scheme",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "0",
+            "marks": "50"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    },
+    {
+      "name": "a graded subject with no marks",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "5",
+            "marks": null
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_score"
+      }
+    },
+    {
+      "name": "points that are not a decimal string",
+      "input": {
+        "subjects": [
+          {
+            "key": "mat",
+            "role": "mathematics",
+            "points": "five",
+            "marks": "50"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_score"
+      }
+    }
+  ]
+}

@@ -21,6 +21,10 @@ Offline support is deliberately narrow.
 
 The API foundation the islands will use (`/api/v1`, Sanctum bearer tokens, one error shape with stable codes, OpenAPI contract), the offline banner, and the TypeScript grading evaluator. The idempotency-key middleware is added with the first sync endpoint in Phase 8.
 
+## Built in Phase 4A
+
+The mark grid and its sync API are built. They use the signed-in session and CSRF instead of a bearer token, so the token-lifetime question below applies only if an island must later work after the session ends. Idempotency keys are stored per school in `sync_operations`. The service worker is still Phase 8.
+
 ## Consequences
 
 - Tokens for offline clients must survive long offline periods; the 30-day default expiry and refresh behaviour need a decision before Phase 8.

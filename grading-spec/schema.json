@@ -58,18 +58,53 @@
             }
         },
         "aggregation": {
-            "description": "Defined in the format now; evaluated from Phase 4A onwards.",
+            "description": "How several marks of one subject become one. Absent marks are left out. Needs a scale no wider than 1000.",
             "type": "object",
             "additionalProperties": false,
             "required": ["type"],
             "properties": {
                 "type": { "enum": ["none", "mean", "best_n"] },
                 "n": { "type": "integer", "minimum": 1 }
+            },
+            "if": { "properties": { "type": { "const": "best_n" } } },
+            "then": { "properties": { "type": true, "n": true }, "required": ["type", "n"] }
+        },
+        "mean_grade": {
+            "description": "8-4-4: which subjects make the mean grade. Band points must be distinct consecutive whole numbers, because the rounded mean is one of them.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["compulsory", "others", "rounding"],
+            "properties": {
+                "compulsory": {
+                    "description": "One subject is taken for each entry: the best among the roles it names.",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["any_of"],
+                        "properties": {
+                            "any_of": { "type": "array", "minItems": 1, "items": { "enum": ["mathematics", "english", "kiswahili", "science", "humanity", "technical", "other"] } }
+                        }
+                    }
+                },
+                "others": { "description": "How many of the best remaining subjects are added.", "type": "integer", "minimum": 0, "maximum": 20 },
+                "rounding": { "enum": ["half_up", "half_even", "down", "up"] }
+            }
+        },
+        "inputs": {
+            "description": "Where the weighted parts of a school's estimate come from. Read by progress reports, not by the evaluators.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sba_levels", "kpsea"],
+            "properties": {
+                "sba_levels": { "description": "Level codes whose school assessments make up `sba`; each year counts equally.", "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                "kpsea": { "description": "mean_of_subjects: the mean of the learner's KPSEA subject scores, used for every subject.", "enum": ["mean_of_subjects"] }
             }
         },
         "weighting": {
-            "description": "Defined in the format now; evaluated from Phase 4A onwards. Percentages sum to 100 where required.",
-            "type": "array",
+            "description": "Named components and their percentages, which must add to exactly 100. Needs a scale no wider than 1000.",
+            "type": ["array", "null"],
+            "minItems": 1,
             "items": {
                 "type": "object",
                 "additionalProperties": false,

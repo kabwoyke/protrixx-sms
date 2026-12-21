@@ -64,6 +64,25 @@ final class PermissionCatalogue
 
     public const TIMETABLE_MANAGE = 'timetable:manage';
 
+    public const GRADING_MANAGE = 'grading:manage';
+
+    /** Marks for the subjects a person is allocated to teach. */
+    public const ASSESSMENTS_ENTER = 'assessments:enter';
+
+    /** Every class's assessments, and unlocking them. */
+    public const ASSESSMENTS_MANAGE = 'assessments:manage';
+
+    /** Class teacher remarks on report cards, for a person's own class. */
+    public const REPORTS_PREPARE = 'reports:prepare';
+
+    /** The head teacher's remark and signature. */
+    public const REPORTS_SIGN = 'reports:sign';
+
+    /** Generating, publishing and downloading report cards and leaving documents. */
+    public const REPORTS_MANAGE = 'reports:manage';
+
+    public const ANALYTICS_VIEW = 'analytics:view';
+
     public const CALENDAR_VIEW = 'calendar:view';
 
     public const CALENDAR_MANAGE = 'calendar:manage';
@@ -98,7 +117,8 @@ final class PermissionCatalogue
             'people' => [self::MEMBERS_VIEW, self::MEMBERS_MANAGE, self::ROLES_VIEW, self::ROLES_MANAGE],
             'learners' => [self::LEARNERS_VIEW, self::LEARNERS_VIEW_ALL, self::LEARNERS_MANAGE, self::LEARNERS_MEDICAL, self::GUARDIANS_MANAGE, self::ADMISSIONS_MANAGE, self::LIFECYCLE_MANAGE],
             'classes' => [self::CLASSES_VIEW, self::CLASSES_MANAGE],
-            'academics' => [self::CURRICULUM_VIEW, self::CURRICULUM_MANAGE, self::SELECTIONS_MANAGE, self::ALLOCATIONS_MANAGE, self::TIMETABLE_VIEW, self::TIMETABLE_MANAGE, self::CALENDAR_VIEW, self::CALENDAR_MANAGE],
+            'academics' => [self::CURRICULUM_VIEW, self::CURRICULUM_MANAGE, self::SELECTIONS_MANAGE, self::ALLOCATIONS_MANAGE, self::TIMETABLE_VIEW, self::TIMETABLE_MANAGE, self::CALENDAR_VIEW, self::CALENDAR_MANAGE, self::GRADING_MANAGE, self::ASSESSMENTS_ENTER, self::ASSESSMENTS_MANAGE],
+            'reports' => [self::REPORTS_PREPARE, self::REPORTS_SIGN, self::REPORTS_MANAGE, self::ANALYTICS_VIEW],
             'staff' => [self::STAFF_VIEW, self::STAFF_MANAGE],
             'data' => [self::IMPORTS_RUN, self::CONSENT_MANAGE, self::DSR_MANAGE],
             'oversight' => [self::AUDIT_VIEW, self::AUDIT_EXPORT],

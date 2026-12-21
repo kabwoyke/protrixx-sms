@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Curriculum\Actions;
 
 use App\Domain\Access\PermissionCatalogue;
+use App\Domain\Assessment\Actions\AllocationHasAssessments;
 use App\Domain\Classes\Models\ClassGroup;
 use App\Domain\Curriculum\Models\Subject;
 use App\Domain\Curriculum\Models\SubjectAllocation;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class SaveClassAllocations
 {
-    public function __construct(private readonly Teachers $teachers, private readonly SyncAllocationLessons $lessons) {}
+    public function __construct(private readonly Teachers $teachers, private readonly SyncAllocationLessons $lessons, private readonly AllocationHasAssessments $assessed) {}
 
     /**
      * @param  array<string, array<string, mixed>>  $rows  subject id => teacher, lessons, block
@@ -53,6 +54,9 @@ final class SaveClassAllocations
                 $allocation = $current->get($subjectId);
 
                 if ($lessons === 0) {
+                    if ($allocation !== null && $this->assessed->handle($allocation->id)) {
+                        throw ValidationException::withMessages(["rows.{$subjectId}.lessons" => __('ui.assessments.subject_in_use')]);
+                    }
                     $allocation?->delete();
 
                     continue;

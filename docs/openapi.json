@@ -10,6 +10,247 @@
         }
     ],
     "paths": {
+        "/v1/sync/assessments/{assessment}": {
+            "get": {
+                "operationId": "v1.sync.assessments.show",
+                "tags": [
+                    "AssessmentSync"
+                ],
+                "parameters": [
+                    {
+                        "name": "assessment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "assessment": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "title": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "formative",
+                                                                "opener",
+                                                                "mid_term",
+                                                                "end_term",
+                                                                "project",
+                                                                "practical",
+                                                                "portfolio",
+                                                                "cat",
+                                                                "mock"
+                                                            ]
+                                                        },
+                                                        "out_of": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "draft",
+                                                                "submitted",
+                                                                "locked"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "title",
+                                                        "type",
+                                                        "out_of",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "scheme": {
+                                                    "type": "object",
+                                                    "additionalProperties": {}
+                                                },
+                                                "learners": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "without_choice": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "entries": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "assessment",
+                                                "scheme",
+                                                "learners",
+                                                "without_choice",
+                                                "entries"
+                                            ]
+                                        },
+                                        "csrf": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "csrf"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "servers": [
+                {
+                    "url": "http://{school}.localhost/api",
+                    "variables": {
+                        "school": {
+                            "default": "example"
+                        }
+                    }
+                }
+            ]
+        },
+        "/v1/sync/assessments/{assessment}/results": {
+            "post": {
+                "operationId": "v1.sync.assessments.results",
+                "tags": [
+                    "AssessmentSync"
+                ],
+                "parameters": [
+                    {
+                        "name": "assessment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "results": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "submitted",
+                                                        "locked"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "results",
+                                                "status"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "servers": [
+                {
+                    "url": "http://{school}.localhost/api",
+                    "variables": {
+                        "school": {
+                            "default": "example"
+                        }
+                    }
+                }
+            ]
+        },
         "/v1/auth/token": {
             "post": {
                 "operationId": "v1.auth.token.store",
@@ -152,6 +393,25 @@
             }
         },
         "responses": {
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
             "ValidationException": {
                 "description": "Validation error",
                 "content": {
@@ -177,25 +437,6 @@
                             "required": [
                                 "message",
                                 "errors"
-                            ]
-                        }
-                    }
-                }
-            },
-            "AuthenticationException": {
-                "description": "Unauthenticated",
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "message": {
-                                    "type": "string",
-                                    "description": "Error overview."
-                                }
-                            },
-                            "required": [
-                                "message"
                             ]
                         }
                     }

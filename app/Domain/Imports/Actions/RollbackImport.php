@@ -6,6 +6,7 @@ namespace App\Domain\Imports\Actions;
 
 use App\Domain\Access\PermissionCatalogue;
 use App\Domain\Admissions\Models\AdmissionApplication;
+use App\Domain\Assessment\Actions\LearnerResults;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\Models\LearnerStatusHistory;
@@ -20,6 +21,7 @@ use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Learners\Models\LearnerGuardian;
 use App\Domain\Learners\Models\LearnerMedicalNote;
 use App\Domain\Privacy\Models\DataSubjectRequest;
+use App\Domain\Reports\Models\Report;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -76,6 +78,8 @@ final class RollbackImport
             || LearnerStatusHistory::query()->whereIn('learner_id', $ids)->exists()
             || Consent::query()->whereIn('learner_id', $ids)->exists()
             || SubjectSelection::query()->whereIn('learner_id', $ids)->exists()
+            || app(LearnerResults::class)->exists(collect($ids))
+            || Report::query()->whereIn('learner_id', $ids)->exists()
             || LearnerDocument::query()->whereIn('learner_id', $ids)->exists()
             || LearnerMedicalNote::query()->whereIn('learner_id', $ids)->exists()
             || DataSubjectRequest::query()->whereIn('learner_id', $ids)->exists()

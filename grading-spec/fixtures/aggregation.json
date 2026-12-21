@@ -1,0 +1,359 @@
+{
+  "description": "Mean and best-N over one SYNTHETIC scheme (test data only). Absent marks are left out, never counted as zero.",
+  "kind": "aggregate",
+  "scheme": {
+    "id": "synthetic-combine",
+    "version": 1,
+    "name": "Synthetic combining scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "Low",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "Middle",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "High",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
+    ],
+    "aggregation": {
+      "type": "mean"
+    },
+    "weighting": [
+      {
+        "component": "exam",
+        "percent": "60"
+      },
+      {
+        "component": "course",
+        "percent": "20"
+      },
+      {
+        "component": "earlier",
+        "percent": "20"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "mean of two",
+      "input": {
+        "scores": [
+          "30",
+          "50"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "mean that needs rounding up to the next band",
+      "input": {
+        "scores": [
+          "39",
+          "40"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "mean just under a half",
+      "input": {
+        "scores": [
+          "39",
+          "39",
+          "40"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "39"
+      }
+    },
+    {
+      "name": "recurring decimal mean",
+      "input": {
+        "scores": [
+          "70",
+          "70",
+          "69"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "70"
+      }
+    },
+    {
+      "name": "absent marks are left out",
+      "input": {
+        "scores": [
+          null,
+          "80",
+          null
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "80"
+      }
+    },
+    {
+      "name": "all absent",
+      "input": {
+        "scores": [
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "status": "absent"
+      }
+    },
+    {
+      "name": "no marks",
+      "input": {
+        "scores": []
+      },
+      "expected": {
+        "status": "absent"
+      }
+    },
+    {
+      "name": "half_even rounds a half to even",
+      "input": {
+        "scores": [
+          "40",
+          "41"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "40"
+      },
+      "overrides": {
+        "rounding": {
+          "mode": "half_even",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "name": "up rounds any remainder",
+      "input": {
+        "scores": [
+          "39",
+          "39",
+          "40"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "40"
+      },
+      "overrides": {
+        "rounding": {
+          "mode": "up",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "name": "down drops the remainder",
+      "input": {
+        "scores": [
+          "39",
+          "40"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "39"
+      },
+      "overrides": {
+        "rounding": {
+          "mode": "down",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "name": "best two of three",
+      "input": {
+        "scores": [
+          "10",
+          "80",
+          "60"
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "70"
+      },
+      "overrides": {
+        "aggregation": {
+          "type": "best_n",
+          "n": 2
+        }
+      }
+    },
+    {
+      "name": "best two needs two marks",
+      "input": {
+        "scores": [
+          "90",
+          null
+        ]
+      },
+      "expected": {
+        "status": "incomplete"
+      },
+      "overrides": {
+        "aggregation": {
+          "type": "best_n",
+          "n": 2
+        }
+      }
+    },
+    {
+      "name": "a mark above the scale is refused",
+      "input": {
+        "scores": [
+          "101"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    },
+    {
+      "name": "a number is not a mark",
+      "input": {
+        "scores": [
+          50
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_score"
+      }
+    },
+    {
+      "name": "no aggregation in the scheme",
+      "input": {
+        "scores": [
+          "50"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "no_aggregation"
+      },
+      "overrides": {
+        "aggregation": {
+          "type": "none"
+        }
+      }
+    },
+    {
+      "name": "an invalid scheme refuses",
+      "input": {
+        "scores": [
+          "50"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_scheme"
+      },
+      "overrides": {
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "Low",
+            "min": "0",
+            "max": "39",
+            "points": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "overlapping bands refuse even when a mark would fit",
+      "input": {
+        "scores": [
+          "10"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_scheme"
+      },
+      "overrides": {
+        "bands": [
+          {
+            "code": "A",
+            "label": "L",
+            "min": "0",
+            "max": "50",
+            "points": "1"
+          },
+          {
+            "code": "B",
+            "label": "L",
+            "min": "40",
+            "max": "100",
+            "points": "2"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ namespace App\Domain\Privacy\Actions;
 
 use App\Domain\Access\PermissionCatalogue;
 use App\Domain\Admissions\Models\AdmissionApplication;
+use App\Domain\Assessment\Actions\LearnerResults;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\Models\LearnerStatusHistory;
@@ -14,6 +15,7 @@ use App\Domain\Curriculum\Models\SubjectSelection;
 use App\Domain\Learners\Models\Learner;
 use App\Domain\Learners\Models\LearnerDocument;
 use App\Domain\Platform\SupportSession;
+use App\Domain\Reports\Models\Report;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -23,7 +25,7 @@ use Illuminate\Support\Facades\Gate;
  */
 final class ExportLearnerData
 {
-    public function __construct(private readonly RecordAudit $audit) {}
+    public function __construct(private readonly RecordAudit $audit, private readonly LearnerResults $results) {}
 
     /** @return array<string, mixed> */
     public function handle(Learner $learner): array
@@ -67,6 +69,15 @@ final class ExportLearnerData
                 'from' => $s->chosen_on->toDateString(),
                 'to' => $s->ended_on?->toDateString(),
                 'reason' => $s->reason,
+            ])->all(),
+            'assessments' => $this->results->export($learner->id),
+            ...$this->results->exportRecords($learner->id),
+            'report_cards' => Report::query()->where('learner_id', $learner->id)->orderBy('id')->get()->map(fn (Report $r): array => [
+                'status' => $r->status->value,
+                'head_teacher_remark' => $r->head_remark,
+                'signed_at' => $r->signed_at?->toIso8601String(),
+                'published_at' => $r->published_at?->toIso8601String(),
+                'contents' => $r->snapshot,
             ])->all(),
             'consents' => Consent::query()->where('learner_id', $learner->id)->orderBy('created_at')->get()->map(fn (Consent $c): array => [
                 'purpose' => $c->purpose->value,

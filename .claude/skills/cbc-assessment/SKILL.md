@@ -33,3 +33,10 @@ Facts below were checked in December 2026. Items marked (verify) must be confirm
 - Curriculum content (learning areas, strands, outcomes) comes from KICD curriculum designs supplied in `docs/reference/`. Never invent it.
 
 Related skills: grading-engine (how to add schemes and fixtures), offline-islands (mark entry grid), report-cards-pdf.
+
+## Where it lives in the code
+
+- Assessments, marks and the sync API: `app/Domain/Assessment`; the offline grid is described in the offline-islands skill.
+- Ratings: names and scale come from `RatingFramework` (`docs/reference/ratings/framework.json`, else the STUB file). Class teachers rate their own class (`RatingAccess`).
+- National results are recorded as the slip states them (`SaveNationalResults`). `LearnerProgress` reads submitted and locked marks only and stores nothing; its estimate takes the weighting and `inputs` from the chosen scheme.
+- Anything new that hangs off a learner goes into `LearnerResults` (export, erase, import rollback).

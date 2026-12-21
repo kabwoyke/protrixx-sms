@@ -1,0 +1,675 @@
+{
+  "description": "Papers combined into a subject score, on SYNTHETIC schemes (test data only).",
+  "kind": "papers",
+  "scheme": {
+    "id": "synthetic-papers",
+    "version": 1,
+    "name": "Synthetic paper scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "LOW",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "MID",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "HIGH",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "three papers added: 130 of 200",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "50",
+            "outOf": 80
+          },
+          {
+            "score": "55",
+            "outOf": 80
+          },
+          {
+            "score": "25",
+            "outOf": 40
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "65"
+      }
+    },
+    {
+      "name": "a sum that lands on half rounds up to the next band",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "39",
+            "outOf": 60
+          },
+          {
+            "score": "40",
+            "outOf": 140
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "40"
+      }
+    },
+    {
+      "name": "the same half goes down when the scheme says so",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "39",
+            "outOf": 60
+          },
+          {
+            "score": "40",
+            "outOf": 140
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "39"
+      },
+      "overrides": {
+        "rounding": {
+          "mode": "down",
+          "decimals": 0
+        }
+      }
+    },
+    {
+      "name": "one paper is just its percentage",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "21",
+            "outOf": 30
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "70"
+      }
+    },
+    {
+      "name": "an exempt paper leaves the others to count for everything",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "30",
+            "outOf": 40
+          },
+          {
+            "score": null,
+            "outOf": 80,
+            "exempt": true
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "75"
+      }
+    },
+    {
+      "name": "a paper with no mark leaves the subject incomplete",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "30",
+            "outOf": 40
+          },
+          {
+            "score": null,
+            "outOf": 80
+          }
+        ]
+      },
+      "expected": {
+        "status": "incomplete"
+      }
+    },
+    {
+      "name": "every paper exempt",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": null,
+            "outOf": 40,
+            "exempt": true
+          },
+          {
+            "score": null,
+            "outOf": 80,
+            "exempt": true
+          }
+        ]
+      },
+      "expected": {
+        "status": "exempt"
+      }
+    },
+    {
+      "name": "full marks",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "80",
+            "outOf": 80
+          },
+          {
+            "score": "40",
+            "outOf": 40
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "weighted percentages",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "40",
+            "outOf": 80,
+            "weight": "60"
+          },
+          {
+            "score": "27",
+            "outOf": 30,
+            "weight": "40"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "66"
+      }
+    },
+    {
+      "name": "a weighted third is rounded once, from the exact ratio",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": 3,
+            "weight": "50"
+          },
+          {
+            "score": "1",
+            "outOf": 3,
+            "weight": "50"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "33.333"
+      },
+      "overrides": {
+        "rounding": {
+          "mode": "half_up",
+          "decimals": 3
+        },
+        "bands": [
+          {
+            "code": "LOW",
+            "label": "LOW",
+            "min": "0",
+            "max": "39.999",
+            "points": "1"
+          },
+          {
+            "code": "MID",
+            "label": "MID",
+            "min": "40",
+            "max": "69.999",
+            "points": "2"
+          },
+          {
+            "code": "HIGH",
+            "label": "HIGH",
+            "min": "70",
+            "max": "100",
+            "points": "3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weighted totals too large for plain integers stay exact",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "500",
+            "outOf": 997,
+            "weight": "25"
+          },
+          {
+            "score": "500",
+            "outOf": 991,
+            "weight": "25"
+          },
+          {
+            "score": "500",
+            "outOf": 983,
+            "weight": "25"
+          },
+          {
+            "score": "500",
+            "outOf": 977,
+            "weight": "25"
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "51"
+      }
+    },
+    {
+      "name": "an exempt weighted paper is left out and the weights rescaled",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "32",
+            "outOf": 40,
+            "weight": "30"
+          },
+          {
+            "score": null,
+            "outOf": 80,
+            "weight": "70",
+            "exempt": true
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "80"
+      }
+    },
+    {
+      "name": "a missing weighted paper is incomplete",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "32",
+            "outOf": 40,
+            "weight": "30"
+          },
+          {
+            "score": null,
+            "outOf": 80,
+            "weight": "70"
+          }
+        ]
+      },
+      "expected": {
+        "status": "incomplete"
+      }
+    },
+    {
+      "name": "weights that do not add to 100",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "32",
+            "outOf": 40,
+            "weight": "30"
+          },
+          {
+            "score": "1",
+            "outOf": 80,
+            "weight": "60"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_papers"
+      }
+    },
+    {
+      "name": "a weighted paper with no weight",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "32",
+            "outOf": 40
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_papers"
+      }
+    },
+    {
+      "name": "a zero weight",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "32",
+            "outOf": 40,
+            "weight": "0"
+          },
+          {
+            "score": "1",
+            "outOf": 40,
+            "weight": "100"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_papers"
+      }
+    },
+    {
+      "name": "a weight above 100",
+      "input": {
+        "method": "weighted",
+        "papers": [
+          {
+            "score": "32",
+            "outOf": 40,
+            "weight": "101"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_papers"
+      }
+    },
+    {
+      "name": "no papers",
+      "input": {
+        "method": "sum",
+        "papers": []
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_papers"
+      }
+    },
+    {
+      "name": "more than six papers",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": 10
+          },
+          {
+            "score": "1",
+            "outOf": 10
+          },
+          {
+            "score": "1",
+            "outOf": 10
+          },
+          {
+            "score": "1",
+            "outOf": 10
+          },
+          {
+            "score": "1",
+            "outOf": 10
+          },
+          {
+            "score": "1",
+            "outOf": 10
+          },
+          {
+            "score": "1",
+            "outOf": 10
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_papers"
+      }
+    },
+    {
+      "name": "six papers are allowed",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "5",
+            "outOf": 10
+          },
+          {
+            "score": "5",
+            "outOf": 10
+          },
+          {
+            "score": "5",
+            "outOf": 10
+          },
+          {
+            "score": "5",
+            "outOf": 10
+          },
+          {
+            "score": "5",
+            "outOf": 10
+          },
+          {
+            "score": "5",
+            "outOf": 10
+          }
+        ]
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "50"
+      }
+    },
+    {
+      "name": "an unknown method",
+      "input": {
+        "method": "average",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": 10
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_method"
+      }
+    },
+    {
+      "name": "a total of zero",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": 0
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a total above 1000",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": 1001
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a total that is not a whole number",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": "10"
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_total"
+      }
+    },
+    {
+      "name": "a mark above its total",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "11",
+            "outOf": 10
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    },
+    {
+      "name": "a mark that is not a decimal string",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "1e1",
+            "outOf": 10
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_score"
+      }
+    },
+    {
+      "name": "a scale too wide to combine",
+      "input": {
+        "method": "sum",
+        "papers": [
+          {
+            "score": "1",
+            "outOf": 10
+          }
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_scheme"
+      },
+      "overrides": {
+        "scale": {
+          "type": "marks",
+          "min": "0",
+          "max": "2000"
+        },
+        "bands": [
+          {
+            "code": "A",
+            "label": "A",
+            "min": "0",
+            "max": "2000",
+            "points": "1"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ namespace App\Domain\Privacy\Actions;
 
 use App\Domain\Access\PermissionCatalogue;
 use App\Domain\Admissions\Models\AdmissionApplication;
+use App\Domain\Assessment\Actions\LearnerResults;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Classes\Models\Enrolment;
 use App\Domain\Classes\Models\LearnerStatusHistory;
@@ -20,6 +21,7 @@ use App\Domain\Learners\Models\LearnerMedicalNote;
 use App\Domain\Platform\SupportSession;
 use App\Domain\Privacy\Models\DataSubjectRequest;
 use App\Domain\Privacy\RequestType;
+use App\Domain\Reports\Models\Report;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -37,7 +39,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class EraseLearner
 {
-    public function __construct(private readonly RecordAudit $audit) {}
+    public function __construct(private readonly RecordAudit $audit, private readonly LearnerResults $results) {}
 
     /**
      * @throws ValidationException
@@ -62,6 +64,7 @@ final class EraseLearner
             if ($learner->photo_path !== null) {
                 $files[] = $learner->photo_path;
             }
+            array_push($files, ...Report::query()->where('learner_id', $id)->whereNotNull('file_path')->pluck('file_path')->all());
             $guardians = LearnerGuardian::query()->where('learner_id', $id)->pluck('guardian_id')->all();
 
             LearnerMedicalNote::query()->where('learner_id', $id)->delete();
@@ -70,6 +73,8 @@ final class EraseLearner
             LearnerGuardian::query()->where('learner_id', $id)->delete();
             Enrolment::query()->where('learner_id', $id)->delete();
             SubjectSelection::query()->where('learner_id', $id)->delete();
+            Report::query()->where('learner_id', $id)->delete();
+            $this->results->erase($id);
             AdmissionApplication::query()->where('learner_id', $id)->delete();
             ImportRow::query()->where('learner_id', $id)->update(['learner_id' => null, 'guardian_id' => null, 'data' => null]);
             $this->deleteHistory($id);

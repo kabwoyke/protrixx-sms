@@ -37,6 +37,8 @@ use InvalidArgumentException;
  * @property string|null $nemis_code
  * @property string|null $accent_color
  * @property string|null $logo_path
+ * @property string|null $signature_path
+ * @property string|null $stamp_path
  * @property string|null $motto
  * @property string|null $postal_address
  * @property string|null $contact_phone

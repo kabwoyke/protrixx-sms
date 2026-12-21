@@ -27,3 +27,17 @@ Livewire needs a connection. Offline support is deliberately narrow:
 - Sync endpoints are tenant-scoped like everything else and covered by the cross-tenant test.
 
 Related skills: grading-engine, tenancy-testing.
+
+## The mark grid (the pattern to copy)
+
+- Server: `GridData` (GET) and `SaveResults` (POST) behind `/api/v1/sync/*` routes in `routes/tenant.php`, so they use the session and CSRF; no token is stored in the browser. The GET returns a fresh CSRF token.
+- Each change has its own key; `sync_operations` remembers applied keys. Refusals are not remembered.
+- `base_revision` is what the person had seen. A later unseen edit wins and the replaced value stays in `conflict` until settled.
+- Client: `resources/js/marks/` (`session.ts` is the engine, testable with `fake-indexeddb`; `grid.ts` is the Alpine part). Loaded by its own Vite entry on its page only, reached by a full page load.
+- The local copy holds the least data possible and belongs to one person: `resources/js/marks-privacy.ts` wipes it at sign-out and when someone else signs in. A new island must be covered by it.
+- An open page works without a connection. Opening it without one needs the service worker (Phase 8).
+
+
+## Changing the sync contract
+
+Devices hold queued changes made by the old page. A new field must be optional on the server, default to the old meaning, and stay out of the idempotency hash when it has its default, or a retried change is refused as `key_reused` (see `exempt` in `SaveResults`).

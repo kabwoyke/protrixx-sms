@@ -31,6 +31,36 @@
             <x-ui.field name="admissionNumberFormat" :label="__('ui.settings.admission_format')" :hint="__('ui.settings.admission_format_help')" wire:model="admissionNumberFormat" :error="$errors->first('admissionNumberFormat')" />
             <x-ui.field name="legacyMin" type="number" min="0" max="20" :label="__('ui.settings.legacy_min')" :hint="__('ui.settings.legacy_help')" wire:model="legacyMin" :error="$errors->first('legacyMin')" />
             <x-ui.field name="legacyMax" type="number" min="0" max="20" :label="__('ui.settings.legacy_max')" :hint="__('ui.settings.legacy_help')" wire:model="legacyMax" :error="$errors->first('legacyMax')" />
+            <label class="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" wire:model="ranking844" class="size-5 shrink-0 rounded border-edge accent-primary-700">
+                <span class="font-medium">{{ __('ui.settings.ranking_844') }}</span>
+            </label>
+            <label class="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" wire:model="rankingCbc" class="size-5 shrink-0 rounded border-edge accent-primary-700">
+                <span class="font-medium">{{ __('ui.settings.ranking_cbc') }}</span>
+            </label>
+        </x-ui.card>
+
+        <x-ui.card class="space-y-5">
+            <fieldset class="space-y-3">
+                <legend class="font-semibold">{{ __('ui.settings.weights') }}</legend>
+                <p class="text-sm text-muted">{{ __('ui.settings.weights_help') }}</p>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    @foreach ($types as $type)
+                        <x-ui.field wire:key="weight-{{ $type->value }}" name="weights.{{ $type->value }}" inputmode="numeric" :label="__('ui.assessments.types.'.$type->value)" wire:model="weights.{{ $type->value }}" />
+                    @endforeach
+                </div>
+                @error('weights') <p role="alert" class="text-sm font-medium text-danger">{{ $message }}</p> @enderror
+            </fieldset>
+            <x-ui.field name="atRisk" type="number" min="0" max="100" :label="__('ui.settings.at_risk')" :hint="__('ui.settings.at_risk_help')" wire:model="atRisk" :error="$errors->first('atRisk')" />
+            <label class="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" wire:model="feeBalance" class="size-5 shrink-0 rounded border-edge accent-primary-700">
+                <span class="font-medium">{{ __('ui.settings.fee_balance') }}</span>
+            </label>
+            <label class="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" wire:model="feeGating" class="size-5 shrink-0 rounded border-edge accent-primary-700">
+                <span class="font-medium">{{ __('ui.settings.fee_gating') }}</span>
+            </label>
         </x-ui.card>
 
         <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save">{{ __('ui.save') }}</x-ui.button>

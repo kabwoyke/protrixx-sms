@@ -1,0 +1,102 @@
+{
+  "description": "Levels entered directly, without a mark, on a SYNTHETIC scheme (test data only).",
+  "kind": "level",
+  "scheme": {
+    "id": "synthetic-combine",
+    "version": 1,
+    "name": "Synthetic combining scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "Low",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "Middle",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "High",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
+    ],
+    "aggregation": {
+      "type": "mean"
+    },
+    "weighting": [
+      {
+        "component": "exam",
+        "percent": "60"
+      },
+      {
+        "component": "course",
+        "percent": "20"
+      },
+      {
+        "component": "earlier",
+        "percent": "20"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a known level gives its points",
+      "input": {
+        "level": "MID"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2"
+      }
+    },
+    {
+      "name": "an unknown level is refused",
+      "input": {
+        "level": "TOP"
+      },
+      "expected": {
+        "status": "error",
+        "code": "unknown_band"
+      }
+    },
+    {
+      "name": "codes are case sensitive",
+      "input": {
+        "level": "mid"
+      },
+      "expected": {
+        "status": "error",
+        "code": "unknown_band"
+      }
+    },
+    {
+      "name": "no level is absent",
+      "input": {
+        "level": null
+      },
+      "expected": {
+        "status": "absent"
+      }
+    }
+  ]
+}

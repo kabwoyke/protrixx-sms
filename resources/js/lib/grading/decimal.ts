@@ -32,30 +32,39 @@ export function step(decimals: number): number {
 }
 
 export function round(scaled: number, mode: RoundingMode, decimals: number): number {
-    const unit = step(decimals);
-    const quotient = Math.floor(scaled / unit);
-    const remainder = scaled % unit;
-    const twice = remainder * 2;
+    return roundRatio(BigInt(scaled), 1n, mode, decimals);
+}
+
+/**
+ * Round numerator / denominator (in scaled units) once, exactly. BigInt because a mark times a
+ * weight can pass 2^53.
+ */
+export function roundRatio(numerator: bigint, denominator: bigint, mode: RoundingMode, decimals: number): number {
+    const unit = BigInt(step(decimals));
+    const divisor = unit * denominator;
+    const quotient = numerator / divisor;
+    const remainder = numerator % divisor;
+    const twice = remainder * 2n;
 
     let roundUp: boolean;
     switch (mode) {
         case 'half_up':
-            roundUp = twice >= unit;
+            roundUp = twice >= divisor;
             break;
         case 'half_even':
-            roundUp = twice > unit || (twice === unit && quotient % 2 === 1);
+            roundUp = twice > divisor || (twice === divisor && quotient % 2n === 1n);
             break;
         case 'down':
             roundUp = false;
             break;
         case 'up':
-            roundUp = remainder > 0;
+            roundUp = remainder > 0n;
             break;
         default:
             throw new RangeError(`Unknown rounding mode: ${String(mode)}`);
     }
 
-    return (quotient + (roundUp ? 1 : 0)) * unit;
+    return Number((quotient + (roundUp ? 1n : 0n)) * unit);
 }
 
 export function format(scaled: number, decimals: number): string {

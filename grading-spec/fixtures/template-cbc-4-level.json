@@ -1,0 +1,194 @@
+{
+  "description": "Every band edge of the four-level placeholder template.",
+  "kind": "evaluate",
+  "schemeFile": "cbc-4-level.json",
+  "cases": [
+    {
+      "name": "EE min 75",
+      "input": {
+        "score": "75"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE",
+        "points": "4",
+        "rounded": "75"
+      }
+    },
+    {
+      "name": "EE max 100",
+      "input": {
+        "score": "100"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE",
+        "points": "4",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "ME min 50",
+      "input": {
+        "score": "50"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME",
+        "points": "3",
+        "rounded": "50"
+      }
+    },
+    {
+      "name": "ME max 74",
+      "input": {
+        "score": "74"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME",
+        "points": "3",
+        "rounded": "74"
+      }
+    },
+    {
+      "name": "AE min 25",
+      "input": {
+        "score": "25"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE",
+        "points": "2",
+        "rounded": "25"
+      }
+    },
+    {
+      "name": "AE max 49",
+      "input": {
+        "score": "49"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE",
+        "points": "2",
+        "rounded": "49"
+      }
+    },
+    {
+      "name": "BE min 0",
+      "input": {
+        "score": "0"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE",
+        "points": "1",
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "BE max 24",
+      "input": {
+        "score": "24"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE",
+        "points": "1",
+        "rounded": "24"
+      }
+    },
+    {
+      "name": "24.5 rounds up into AE",
+      "input": {
+        "score": "24.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE",
+        "points": "2",
+        "rounded": "25"
+      }
+    },
+    {
+      "name": "24.499999 stays in BE",
+      "input": {
+        "score": "24.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "BE",
+        "points": "1",
+        "rounded": "24"
+      }
+    },
+    {
+      "name": "49.5 rounds up into ME",
+      "input": {
+        "score": "49.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME",
+        "points": "3",
+        "rounded": "50"
+      }
+    },
+    {
+      "name": "49.499999 stays in AE",
+      "input": {
+        "score": "49.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "AE",
+        "points": "2",
+        "rounded": "49"
+      }
+    },
+    {
+      "name": "74.5 rounds up into EE",
+      "input": {
+        "score": "74.5"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "EE",
+        "points": "4",
+        "rounded": "75"
+      }
+    },
+    {
+      "name": "74.499999 stays in ME",
+      "input": {
+        "score": "74.499999"
+      },
+      "expected": {
+        "status": "graded",
+        "band": "ME",
+        "points": "3",
+        "rounded": "74"
+      }
+    },
+    {
+      "name": "absent is not zero",
+      "input": {
+        "score": null
+      },
+      "expected": {
+        "status": "absent"
+      }
+    },
+    {
+      "name": "above the scale",
+      "input": {
+        "score": "101"
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    }
+  ]
+}

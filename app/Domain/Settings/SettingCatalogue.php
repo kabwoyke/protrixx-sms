@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Settings;
 
+use App\Domain\Reports\ReportWeights;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
@@ -24,7 +25,23 @@ final class SettingCatalogue
 
     public const LEGACY_SUBJECTS_MAX = 'academics.legacy_subjects_max';
 
+    /** Whether results show positions, by curriculum. The CBC one is read by reports (Phase 5). */
+    public const RANKING_844 = 'academics.ranking_844';
+
+    public const RANKING_CBC = 'academics.ranking_cbc';
+
     /** Days of the week with lessons, counting from Monday. */
+    /** "mid_term:40,end_term:60"; see Reports\ReportWeights. */
+    public const REPORT_CBC_WEIGHTS = 'reports.cbc_weights';
+
+    /** Both stored only until fees exist. */
+    public const REPORT_FEE_BALANCE = 'reports.show_fee_balance';
+
+    public const REPORT_FEE_GATING = 'reports.fee_clearance_gating';
+
+    /** Below this mean percentage a learner is flagged; 0 flags no one. */
+    public const AT_RISK_PERCENT = 'analytics.at_risk_percent';
+
     public const TIMETABLE_DAYS = 'academics.timetable_days';
 
     /**
@@ -38,6 +55,16 @@ final class SettingCatalogue
             new SettingDefinition(self::ADMISSION_NUMBER_FORMAT, 'string', '{NNNN}', ['string', 'max:40', 'regex:/^(?=.*\{N{1,8}\})(?:[A-Za-z0-9\-\/]|\{YYYY\}|\{N{1,8}\})+$/'], 'learners'),
             new SettingDefinition(self::LEGACY_SUBJECTS_MIN, 'int', 0, ['integer', 'min:0', 'max:20'], 'academics'),
             new SettingDefinition(self::LEGACY_SUBJECTS_MAX, 'int', 0, ['integer', 'min:0', 'max:20'], 'academics'),
+            new SettingDefinition(self::RANKING_844, 'bool', true, ['boolean'], 'academics'),
+            new SettingDefinition(self::RANKING_CBC, 'bool', false, ['boolean'], 'academics'),
+            new SettingDefinition(self::REPORT_CBC_WEIGHTS, 'string', '', ['string', 'max:120', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (is_string($value) && $value !== '' && ReportWeights::parse($value) === []) {
+                    $fail(__('ui.settings.weights_total'));
+                }
+            }], 'reports'),
+            new SettingDefinition(self::REPORT_FEE_BALANCE, 'bool', false, ['boolean'], 'reports'),
+            new SettingDefinition(self::REPORT_FEE_GATING, 'bool', false, ['boolean'], 'reports'),
+            new SettingDefinition(self::AT_RISK_PERCENT, 'int', 0, ['integer', 'min:0', 'max:100'], 'reports'),
             new SettingDefinition(self::TIMETABLE_DAYS, 'int', 5, ['integer', 'min:1', 'max:7'], 'academics'),
         ];
 

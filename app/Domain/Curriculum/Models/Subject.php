@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A subject or learning area this school teaches at one level band.
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $catalogue_subject_id null for the school's own subject
  * @property string|null $subject_group
  * @property string|null $pathway
+ * @property string|null $exam_role its part in the 8-4-4 mean grade
  * @property bool $is_active
  * @property-read CatalogueSubject|null $catalogueSubject
  */
@@ -49,6 +51,12 @@ class Subject extends Model
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+
+    /** @return HasMany<SubjectAllocation, $this> */
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(SubjectAllocation::class);
     }
 
     /** @return BelongsTo<CatalogueSubject, $this> */

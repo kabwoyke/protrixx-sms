@@ -1,0 +1,248 @@
+{
+  "description": "Weighted components over one SYNTHETIC scheme (test data only). A missing component gives no grade.",
+  "kind": "weighted",
+  "scheme": {
+    "id": "synthetic-combine",
+    "version": 1,
+    "name": "Synthetic combining scheme (test only)",
+    "status": "test",
+    "synthetic": true,
+    "scale": {
+      "type": "marks",
+      "min": "0",
+      "max": "100"
+    },
+    "rounding": {
+      "mode": "half_up",
+      "decimals": 0
+    },
+    "bands": [
+      {
+        "code": "LOW",
+        "label": "Low",
+        "min": "0",
+        "max": "39",
+        "points": "1"
+      },
+      {
+        "code": "MID",
+        "label": "Middle",
+        "min": "40",
+        "max": "69",
+        "points": "2"
+      },
+      {
+        "code": "HIGH",
+        "label": "High",
+        "min": "70",
+        "max": "100",
+        "points": "3"
+      }
+    ],
+    "aggregation": {
+      "type": "mean"
+    },
+    "weighting": [
+      {
+        "component": "exam",
+        "percent": "60"
+      },
+      {
+        "component": "course",
+        "percent": "20"
+      },
+      {
+        "component": "earlier",
+        "percent": "20"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "all three parts",
+      "input": {
+        "components": {
+          "exam": "50",
+          "course": "80",
+          "earlier": "40"
+        }
+      },
+      "expected": {
+        "status": "graded",
+        "band": "MID",
+        "points": "2",
+        "rounded": "54"
+      }
+    },
+    {
+      "name": "every part at the top",
+      "input": {
+        "components": {
+          "exam": "100",
+          "course": "100",
+          "earlier": "100"
+        }
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "100"
+      }
+    },
+    {
+      "name": "every part at the bottom",
+      "input": {
+        "components": {
+          "exam": "0",
+          "course": "0",
+          "earlier": "0"
+        }
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "exactly on a half rounds up",
+      "input": {
+        "components": {
+          "exam": "69.5",
+          "course": "69.5",
+          "earlier": "69.5"
+        }
+      },
+      "expected": {
+        "status": "graded",
+        "band": "HIGH",
+        "points": "3",
+        "rounded": "70"
+      }
+    },
+    {
+      "name": "six decimals are exact",
+      "input": {
+        "components": {
+          "exam": "39.499999",
+          "course": "39.499999",
+          "earlier": "39.499999"
+        }
+      },
+      "expected": {
+        "status": "graded",
+        "band": "LOW",
+        "points": "1",
+        "rounded": "39"
+      }
+    },
+    {
+      "name": "a missing part is named",
+      "input": {
+        "components": {
+          "exam": "50",
+          "course": null
+        }
+      },
+      "expected": {
+        "status": "incomplete",
+        "missing": [
+          "course",
+          "earlier"
+        ]
+      }
+    },
+    {
+      "name": "an unknown part is refused",
+      "input": {
+        "components": {
+          "exam": "50",
+          "other": "1"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "code": "unknown_component"
+      }
+    },
+    {
+      "name": "a part above the scale is refused",
+      "input": {
+        "components": {
+          "exam": "101",
+          "course": "1",
+          "earlier": "1"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "code": "out_of_range"
+      }
+    },
+    {
+      "name": "a number is not a mark",
+      "input": {
+        "components": {
+          "exam": 50,
+          "course": "1",
+          "earlier": "1"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_score"
+      }
+    },
+    {
+      "name": "no weighting in the scheme",
+      "input": {
+        "components": {
+          "exam": "50"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "code": "no_weighting"
+      },
+      "overrides": {
+        "weighting": null
+      }
+    },
+    {
+      "name": "weights that do not add to 100",
+      "input": {
+        "components": {
+          "exam": "50"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "code": "invalid_scheme"
+      },
+      "overrides": {
+        "weighting": [
+          {
+            "component": "exam",
+            "percent": "90"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing parts are listed in order",
+      "input": {
+        "components": {}
+      },
+      "expected": {
+        "status": "incomplete",
+        "missing": [
+          "course",
+          "earlier",
+          "exam"
+        ]
+      }
+    }
+  ]
+}

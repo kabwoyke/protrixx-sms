@@ -8,7 +8,7 @@ export default tseslint.config(
     {
         files: ['resources/js/**/*.js'],
         languageOptions: {
-            globals: { window: 'readonly', document: 'readonly', navigator: 'readonly', localStorage: 'readonly' },
+            globals: { window: 'readonly', document: 'readonly', navigator: 'readonly', localStorage: 'readonly', indexedDB: 'readonly', HTMLFormElement: 'readonly' },
         },
     },
     {

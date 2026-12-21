@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Tenant\Learners;
 
 use App\Domain\Access\PermissionCatalogue as P;
+use App\Domain\Assessment\Actions\LearnerResults;
 use App\Domain\Learners\Actions\DeleteLearnerDocument;
 use App\Domain\Learners\Actions\SaveGuardian;
 use App\Domain\Learners\Actions\SaveMedicalNote;
@@ -153,7 +154,7 @@ class Show extends Component
         $this->medicalDraft = '';
     }
 
-    public function render(): View
+    public function render(LearnerResults $results): View
     {
         $learner = $this->learner()->load(['guardianLinks.guardian', 'documents']);
 
@@ -165,6 +166,7 @@ class Show extends Component
             'relationships' => (array) config('kenya.relationships'),
             'languages' => (array) config('protrixx.locales'),
             'documentTypes' => UploadLearnerDocument::TYPES,
+            'archive' => Gate::any([P::ASSESSMENTS_ENTER, P::ASSESSMENTS_MANAGE]) ? $results->archived($learner->id) : [],
         ])->title($learner->fullName());
     }
 
